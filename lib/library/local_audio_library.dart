@@ -84,7 +84,9 @@ class LocalAudioLibrary {
   Future<StoredAudioTrack> importBytes(String fileName, Uint8List bytes) async {
     final separator = fileName.lastIndexOf('.');
     if (separator <= 0 || separator == fileName.length - 1) {
-      throw const FormatException('Choose a file with a supported audio extension.');
+      throw const FormatException(
+        'Choose a file with a supported audio extension.',
+      );
     }
     final extension = fileName.substring(separator + 1).toLowerCase();
     if (!supportedExtensions.contains(extension)) {
