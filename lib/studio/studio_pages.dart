@@ -139,7 +139,7 @@ class PlayerPanel extends StatelessWidget {
                                 Text(
                                   track == null
                                       ? 'Your music stays private on this device'
-                                      : '${track.extension} • ${track.displaySize} • Local session',
+                                      : '${track.extension} • ${track.displaySize} • ${track.id != null ? 'Saved on this device' : 'Local session'}',
                                   style: TextStyle(
                                     color: Colors.white.withValues(alpha: 0.48),
                                     fontSize: 12.5,
