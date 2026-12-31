@@ -468,9 +468,14 @@ class StudioController extends ChangeNotifier {
       }
       tracks.add(restoredTrack);
       await playTrack(tracks.length - 1, autoPlay: false);
-      _setMessage('${stored.name} saved to your device library with live DSP enabled.');
+      _setMessage(
+        '${stored.name} saved to your device library with live DSP enabled.',
+      );
     } catch (error) {
-      _setMessage('Could not save $fileName to the local library: $error', true);
+      _setMessage(
+        'Could not save $fileName to the local library: $error',
+        true,
+      );
     }
   }
 
