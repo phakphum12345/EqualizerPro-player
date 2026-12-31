@@ -2,7 +2,7 @@
 
 import 'dart:async';
 import 'dart:html' as html;
-import 'dart:indexed_db' as idb;
+import 'package:indexed_db/indexed_db.dart' as idb;
 import 'dart:typed_data';
 
 abstract class LocalAudioStorage {
