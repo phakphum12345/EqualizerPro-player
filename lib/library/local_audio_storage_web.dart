@@ -17,10 +17,15 @@ class IndexedDbAudioStorage implements LocalAudioStorage {
   static const _databaseName = 'equalizer_pro_audio_library';
   static const _storeName = 'audio';
 
-  Future<idb.Database> _open() async {
+  Future<idb.Database> _open() {
     final factory = idb.IdbFactory();
-    final result = await factory.openCreate(_databaseName, _storeName);
-    return result.database;
+    return factory.open(
+      _databaseName,
+      version: 1,
+      onUpgradeNeeded: (event) {
+        event.target.database.createObjectStore(_storeName);
+      },
+    );
   }
 
   @override
