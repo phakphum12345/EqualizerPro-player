@@ -2,6 +2,7 @@
 
 import 'dart:async';
 import 'dart:html' as html;
+import 'dart:indexed_db' as idb;
 import 'dart:typed_data';
 
 abstract class LocalAudioStorage {
@@ -16,7 +17,7 @@ class IndexedDbAudioStorage implements LocalAudioStorage {
   static const _databaseName = 'equalizer_pro_audio_library';
   static const _storeName = 'audio';
 
-  Future<html.Database> _open() async {
+  Future<idb.Database> _open() async {
     final factory = html.window.indexedDB;
     if (factory == null) {
       throw UnsupportedError('IndexedDB is unavailable in this browser context.');
@@ -25,14 +26,14 @@ class IndexedDbAudioStorage implements LocalAudioStorage {
       _databaseName,
       version: 1,
       onUpgradeNeeded: (event) {
-        final database = (event.target as html.Request).result as html.Database;
+        final database = (event.target as idb.OpenDBRequest).result as idb.Database;
         database.createObjectStore(_storeName);
       },
     );
-    return _request<html.Database>(request);
+    return _request<idb.Database>(request);
   }
 
-  Future<T> _request<T>(html.Request request) {
+  Future<T> _request<T>(idb.Request request) {
     final completer = Completer<T>();
     request.onSuccess.listen((_) {
       if (!completer.isCompleted) completer.complete(request.result as T);
@@ -45,7 +46,7 @@ class IndexedDbAudioStorage implements LocalAudioStorage {
     return completer.future;
   }
 
-  Future<void> _transactionDone(html.Transaction transaction) {
+  Future<void> _transactionDone(idb.Transaction transaction) {
     final completer = Completer<void>();
     transaction.onComplete.listen((_) {
       if (!completer.isCompleted) completer.complete();
