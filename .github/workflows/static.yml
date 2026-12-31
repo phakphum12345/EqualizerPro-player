@@ -4,6 +4,8 @@ name: Deploy Flutter Web to Pages
 on:
   push:
     branches: ["main"]
+  pull_request:
+    branches: ["main"]
   workflow_dispatch:
 
 permissions:
@@ -29,6 +31,9 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
       - name: Verify Flutter
         run: flutter --version
 
@@ -50,6 +55,7 @@ jobs:
           path: build/web
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:
