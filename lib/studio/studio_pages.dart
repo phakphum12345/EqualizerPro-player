@@ -608,7 +608,7 @@ class EqualizerPanel extends StatelessWidget {
       ),
     );
     textController.dispose();
-    if (result != null) studio.saveCustomPreset(result);
+    if (result != null) await studio.saveCustomPreset(result);
   }
 }
 
@@ -1329,7 +1329,6 @@ String formatDuration(Duration duration) {
   }
   return '$minutes:$seconds';
 }
-
 class LibraryPanel extends StatelessWidget {
   const LibraryPanel({super.key});
 
@@ -1419,3 +1418,4 @@ class LibraryPanel extends StatelessWidget {
     );
   }
 }
+
