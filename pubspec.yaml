@@ -45,6 +45,7 @@ dependencies:
   youtube_player_iframe: ^6.0.2
   url_launcher: ^6.3.2
   http: ^1.6.0
+  indexed_db: ^1.0.1
   flutter_markdown: ^0.7.7+1
   cached_network_image: ^4.0.0
 
@@ -58,6 +59,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  test_api: ^0.7.11
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
