@@ -425,9 +425,9 @@ class _YoutubePageState extends State<YoutubePage> {
                       itemBuilder: (context, index) {
                         final entry = playlist.entries[index];
                         return Material(
+                          key: ValueKey(entry.id),
                           color: Colors.transparent,
                           child: ListTile(
-                            key: ValueKey(entry.id),
                             contentPadding: EdgeInsets.zero,
                             leading: const Icon(Icons.drag_handle),
                             title: Text('YouTube · ${entry.videoId}'),
