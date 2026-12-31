@@ -197,3 +197,15 @@ Preset and navigation regression coverage includes restoring custom presets afte
 Playlists store validated YouTube video links and metadata only. Opening an entry launches the official YouTube app or website; EqualizerPro does not download, extract, cache, or export YouTube audio. The local EQ/DSP chain processes imported audio files, not playback from other apps.
 
 Playlist entries are validated as YouTube video links and are stored as links/metadata only. They do not become local audio files and cannot be sent through the local EQ playback path.
+
+Persistent native library hardening also rejects malformed filenames before deriving metadata and repairs missing/corrupt duplicate files when the user re-imports the original audio. Browser persistence is handled separately by PR #11.
+
+
+## Local audio library
+
+On supported native platforms, imported audio is stored in app-private storage and verified with SHA-256 when restored. Browser storage is provided separately by the IndexedDB adapter in PR #11.
+
+Identical imports are deduplicated by SHA-256. If the stored bytes are missing or fail verification, re-importing the original file repairs the app-private copy.
+The native library is device-local; it is not a cloud backup or cross-device sync service.
+
+The local library records file metadata and a SHA-256 digest, checks stored bytes on restore, and marks missing or modified files unavailable instead of silently playing corrupted content.
