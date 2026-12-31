@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:audio_session/audio_session.dart';
@@ -9,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_soloud/flutter_soloud.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../audio/dsp_parameter_mapper.dart';
 import '../library/local_audio_library.dart';
 import 'studio_models.dart';
 
@@ -265,12 +267,12 @@ class StudioController extends ChangeNotifier {
     if (!bass.isActive) bass.activate();
     bass
       ..wet.value = bassBoost
-      ..boost.value = 1 + bassBoost * 6;
+      ..boost.value = DspParameterMapper.bassBoostMultiplier(bassBoost);
 
     final space = _engine.filters.freeverbFilter;
     if (!space.isActive) space.activate();
     space
-      ..wet.value = spatialAudio * 0.42
+      ..wet.value = DspParameterMapper.reverbWet(spatialAudio)
       ..roomSize.value = 0.2 + spatialAudio * 0.75
       ..damp.value = 0.28 + spatialAudio * 0.5
       ..width.value = stereoWidth;
@@ -308,10 +310,8 @@ class StudioController extends ChangeNotifier {
     final equalizer = _engine.filters.parametricEqFilter;
     for (final band in bands) {
       final engineIndex = _bandIndex(band);
-      equalizer.bandGain(engineIndex).value = math
-          .pow(10, band.gain / 20)
-          .toDouble()
-          .clamp(0, 4);
+      equalizer.bandGain(engineIndex).value =
+          DspParameterMapper.equalizerLinearGain(band.gain);
     }
   }
 
@@ -342,6 +342,47 @@ class StudioController extends ChangeNotifier {
     warmSaturation = preferences.getBool('effect.warm') ?? warmSaturation;
     equalizerEnabled = preferences.getBool('eq.enabled') ?? equalizerEnabled;
     activePresetName = preferences.getString('eq.preset') ?? activePresetName;
+    final encodedPresets = preferences.getString('eq.custom_presets');
+    if (encodedPresets != null) {
+      try {
+        final decoded = jsonDecode(encodedPresets);
+        if (decoded is List) {
+          customPresets
+            ..clear()
+            ..addAll(
+              decoded
+                  .whereType<Map<String, dynamic>>()
+                  .where((item) {
+                    final gains = item['gains'];
+                    return item['name'] is String &&
+                        gains is List &&
+                        gains.length == bands.length &&
+                        gains.every((gain) => gain is num);
+                  })
+                  .map(
+                    (item) => EqualizerPreset(
+                      name: (item['name'] as String).trim(),
+                      description: 'Your saved DSP profile',
+                      icon: Icons.tune_rounded,
+                      gains: (item['gains'] as List)
+                          .map(
+                            (gain) => (gain as num)
+                                .toDouble()
+                                .clamp(-12, 12)
+                                .toDouble(),
+                          )
+                          .toList(growable: false),
+                      accentValue: 0xFFC8FF3D,
+                      isCustom: true,
+                    ),
+                  )
+                  .where((preset) => preset.name.isNotEmpty),
+            );
+        }
+      } on FormatException {
+        customPresets.clear();
+      }
+    }
     notifyListeners();
   }
 
@@ -392,6 +433,14 @@ class StudioController extends ChangeNotifier {
     await preferences.setBool('effect.warm', warmSaturation);
     await preferences.setBool('eq.enabled', equalizerEnabled);
     await preferences.setString('eq.preset', activePresetName);
+    await preferences.setString(
+      'eq.custom_presets',
+      jsonEncode(
+        customPresets
+            .map((preset) => {'name': preset.name, 'gains': preset.gains})
+            .toList(growable: false),
+      ),
+    );
   }
 
   void selectTab(int index) {
@@ -674,13 +723,27 @@ class StudioController extends ChangeNotifier {
     applyPreset(builtInPresets.first);
   }
 
-  void saveCustomPreset(String name) {
+  Future<void> saveCustomPreset(String name) async {
     final cleanName = name.trim();
-    if (cleanName.isEmpty) return;
+    if (cleanName.isEmpty) {
+      _setMessage('Enter a name for this preset.', true);
+      return;
+    }
+    final normalizedName = cleanName.toLowerCase();
+    if (builtInPresets.any(
+      (preset) => preset.name.toLowerCase() == normalizedName,
+    )) {
+      _setMessage('That name is already used by a built-in preset.', true);
+      return;
+    }
+    customPresets.removeWhere(
+      (preset) => preset.name.toLowerCase() == normalizedName,
+    );
+    if (customPresets.length >= 50) customPresets.removeAt(0);
     customPresets.add(
       EqualizerPreset(
         name: cleanName,
-        description: 'Your custom DSP profile',
+        description: 'Your saved DSP profile',
         icon: Icons.tune_rounded,
         gains: _gainsInFrequencyOrder(),
         accentValue: 0xFFC8FF3D,
@@ -688,8 +751,9 @@ class StudioController extends ChangeNotifier {
       ),
     );
     activePresetName = cleanName;
+    await _persistSettings();
     notifyListeners();
-    _setMessage('$cleanName saved for this session.');
+    _setMessage('$cleanName saved on this device.');
   }
 
   void toggleEqualizer() {
@@ -754,7 +818,9 @@ class StudioController extends ChangeNotifier {
 
   void setOutputGain(double value) {
     outputGain = value;
-    _runDsp(() => _engine.setGlobalVolume(value));
+    _runDsp(
+      () => _engine.setGlobalVolume(DspParameterMapper.outputGain(value)),
+    );
     notifyListeners();
     unawaited(_persistSettings());
   }
