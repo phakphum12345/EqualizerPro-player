@@ -20,7 +20,7 @@ permissions:
 
 concurrency:
   group: equalizer-pro-ios-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 env:
   FLUTTER_VERSION: 3.44.4
@@ -30,6 +30,8 @@ env:
 jobs:
   ios:
     name: Build unsigned iOS IPA
+    # Native iOS packaging is post-merge/manual validation, not a PR merge gate.
+    if: github.event_name != 'pull_request'
     runs-on: macos-15
     timeout-minutes: 60
     steps:
