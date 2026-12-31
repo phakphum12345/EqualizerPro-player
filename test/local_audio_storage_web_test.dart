@@ -1,11 +1,10 @@
+@TestOn('browser')
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:test/test.dart' show TestOn;
+import 'package:test_api/test_api.dart' show TestOn;
 
 import 'package:equalizer_pro/library/local_audio_storage_web.dart';
-
-@TestOn('browser')
 void main() {
   test('IndexedDB stores, restores and removes binary audio bytes', () async {
     final storage = IndexedDbAudioStorage();
