@@ -83,6 +83,9 @@ jobs:
           flutter analyze --no-pub
           flutter test --no-pub --concurrency=1
 
+      - name: Run IndexedDB browser tests
+        run: flutter test --no-pub --platform chrome test/local_audio_storage_web_test.dart
+
   android:
     name: Build Android APK and AAB
     needs: validate
