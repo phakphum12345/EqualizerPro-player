@@ -199,3 +199,5 @@ On supported native platforms, imported audio is stored in app-private storage a
 
 Identical imports are deduplicated by SHA-256. If the stored bytes are missing or fail verification, re-importing the original file repairs the app-private copy.
 The native library is device-local; it is not a cloud backup or cross-device sync service.
+
+The local library records file metadata and a SHA-256 digest, checks stored bytes on restore, and marks missing or modified files unavailable instead of silently playing corrupted content.
