@@ -19,4 +19,5 @@ The Web adapter is implemented in PR #11 and uses the same metadata and SHA-256 
 
 ## Validation still required
 
+- The Studio library panel lists saved tracks, exposes unavailable-file state, and supports reorder and removal.
 Automated tests use an in-memory storage adapter. CI must validate Android/iOS/Web builds, while physical Android and iPhone tests verify app restart recovery. Physical Android and iOS tests must verify app restart recovery, removal, low-storage errors, and behavior after app-data clearing before release.
