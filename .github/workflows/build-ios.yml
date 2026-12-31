@@ -73,6 +73,7 @@ jobs:
           path: |
             lib/
             test/
+            pubspec.lock
           retention-days: 2
 
       - name: Check formatting
