@@ -49,8 +49,8 @@ void main() {
 
     await tester.tap(find.text('YouTube'));
     await tester.pumpAndSettle();
-    expect(find.text('YouTube connect'), findsOneWidget);
-    expect(find.text('Paste a YouTube link'), findsOneWidget);
+    expect(find.text('YouTube playlists'), findsOneWidget);
+    expect(find.text('Add a YouTube link'), findsOneWidget);
 
     await tester.enterText(
       find.byKey(const Key('youtube-link-field')),
@@ -58,7 +58,7 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('youtube-load-button')));
     await tester.pumpAndSettle();
-    expect(find.text('Video M7lc1UVf-VE'), findsOneWidget);
+    expect(find.text('YouTube · M7lc1UVf-VE'), findsOneWidget);
   });
 
   testWidgets('adapts navigation and content to a mobile viewport', (
@@ -85,8 +85,8 @@ void main() {
 
     await tester.tap(find.text('YouTube'));
     await tester.pumpAndSettle();
-    expect(find.text('YouTube connect'), findsOneWidget);
-    expect(find.text('Open YouTube / Google login'), findsOneWidget);
+    expect(find.text('YouTube playlists'), findsOneWidget);
+    expect(find.text('Open YouTube'), findsOneWidget);
   });
 
   test('parses common YouTube song and video links', () {
