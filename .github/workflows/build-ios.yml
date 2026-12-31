@@ -75,6 +75,11 @@ jobs:
             test/
           retention-days: 2
 
+      - name: Temporary formatter diff diagnostic
+        run: |
+          dart format lib test
+          git diff -- lib/studio/studio_pages.dart
+
       - name: Check formatting
         run: dart format --output=none --set-exit-if-changed lib test
 
