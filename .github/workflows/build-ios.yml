@@ -262,6 +262,8 @@ jobs:
 
   macos:
     name: Build macOS
+    # Native macOS packaging is post-merge/manual validation, not a PR merge gate.
+    if: github.event_name != 'pull_request'
     needs: validate
     runs-on: macos-15
     timeout-minutes: 60
