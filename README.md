@@ -191,3 +191,8 @@ The app uses `flutter_soloud` for low-latency playback, its 10-band parametric E
 
 
 Persistent native library hardening also rejects malformed filenames before deriving metadata and repairs missing/corrupt duplicate files when the user re-imports the original audio. Browser persistence is handled separately by PR #11.
+
+
+## Local audio library
+
+On supported native platforms, imported audio is stored in app-private storage and verified with SHA-256 when restored. Browser storage is provided separately by the IndexedDB adapter in PR #11.
