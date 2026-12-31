@@ -139,7 +139,8 @@ class PlayerPanel extends StatelessWidget {
                                 Text(
                                   track == null
                                       ? 'Your music stays private on this device'
-                                      : '${track.extension} • ${track.displaySize} • ${track.id != null ? 'Saved on this device' : 'Local session'}',
+                                      : '${track.extension} • ${track.displaySize} • '
+                                            '${track.id != null ? 'Saved on this device' : 'Local session'}',
                                   style: TextStyle(
                                     color: Colors.white.withValues(alpha: 0.48),
                                     fontSize: 12.5,
@@ -639,7 +640,8 @@ class PresetsPage extends StatelessWidget {
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        'Choose a profile, then return to Studio to fine-tune every band.',
+                        'Choose a profile, then return to Studio to '
+                        'fine-tune every band.',
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.48),
                         ),
@@ -1367,7 +1369,8 @@ class LibraryPanel extends StatelessWidget {
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 18),
               child: Text(
-                'Your imported audio files will be saved privately on this device.',
+                'Your imported audio files will be saved privately '
+                'on this device.',
               ),
             )
           else
@@ -1386,9 +1389,7 @@ class LibraryPanel extends StatelessWidget {
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(
                     track.isAvailable ? Icons.music_note : Icons.cloud_off,
-                    color: selected
-                        ? const Color(0xFFC8FF3D)
-                        : Colors.white54,
+                    color: selected ? const Color(0xFFC8FF3D) : Colors.white54,
                   ),
                   title: Text(
                     track.name,
@@ -1397,8 +1398,10 @@ class LibraryPanel extends StatelessWidget {
                   ),
                   subtitle: Text(
                     track.isAvailable
-                        ? '${track.extension} • ${track.displaySize} • Saved on this device'
-                        : '${track.extension} • File unavailable — re-import required',
+                        ? '${track.extension} • ${track.displaySize} • '
+                              'Saved on this device'
+                        : '${track.extension} • File unavailable — '
+                              're-import required',
                   ),
                   onTap: track.isAvailable
                       ? () => controller.playTrack(index)

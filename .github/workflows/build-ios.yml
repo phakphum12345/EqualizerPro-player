@@ -1,4 +1,4 @@
-name: Build all platforms
+name: Flutter CI
 
 # Re-trigger validation after the GitHub Actions runner dispatch incident.
 
@@ -34,7 +34,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: equalizer-pro-all-${{ github.ref }}
+  group: equalizer-pro-flutter-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -327,7 +327,7 @@ jobs:
           path: packaging/*
           if-no-files-found: error
           retention-days: 30
-
+ 
   ios:
     name: Build unsigned iOS IPA
     # Native Apple builds are post-merge/manual validation, never PR merge gates.
