@@ -192,6 +192,12 @@ The app uses `flutter_soloud` for low-latency playback, its 10-band parametric E
 
 Preset and navigation regression coverage includes restoring custom presets after controller recreation and returning from Help and GitHub PR Workspace to Studio on narrow and desktop layouts.
 
+## YouTube link playlists
+
+Playlists store validated YouTube video links and metadata only. Opening an entry launches the official YouTube app or website; EqualizerPro does not download, extract, cache, or export YouTube audio. The local EQ/DSP chain processes imported audio files, not playback from other apps.
+
+Playlist entries are validated as YouTube video links and are stored as links/metadata only. They do not become local audio files and cannot be sent through the local EQ playback path.
+
 Persistent native library hardening also rejects malformed filenames before deriving metadata and repairs missing/corrupt duplicate files when the user re-imports the original audio. Browser persistence is handled separately by PR #11.
 
 
