@@ -11,17 +11,18 @@ Equalizer Pro is a responsive Flutter audio workspace for web, mobile, and deskt
 - Apply six built-in sound profiles or save a custom profile for the current session.
 - Process audio with bass boost, spatial reverb, stereo width, output gain, dynamic normalization, warm saturation, and a safety limiter.
 - Use the Studio, Presets, and Library tabs in desktop or mobile layouts.
+- Open the top-bar **More tools** menu for the offline EQ guide, read-only GitHub PR workspace, and Help.
 - Open YouTube or YouTube Music in the trusted system browser, sign in with Google, then paste a video, Short, Live, or Music link into the YouTube tab.
 - Save YouTube links in named playlists and open them in the official YouTube / YouTube Music app; YouTube audio is not downloaded or processed by local DSP.
 - Keep EQ and effect settings saved locally between launches.
 
-Imported audio stays on the device and is not uploaded. The local audio library is currently session-only in this PR; saved EQ settings and YouTube link playlists persist locally. Persistent local audio storage is tracked separately in PR #10.
+Imported audio stays on the device and is not uploaded. The local audio library is currently session-only in this PR; saved EQ settings, custom EQ presets and YouTube link playlists persist locally. Persistent local audio storage is tracked separately in PR #10. The EQ guide is rule-based and offline; a connected AI provider is not configured. The GitHub PR workspace is read-only, uses a temporary token only to read open PRs, and does not push code. The token is cleared when the screen is disposed. Pull Request details open in the official GitHub website.
 
 ## YouTube and Google sign-in
 
 Open the **YouTube** tab and choose **Open YouTube / Google login**. Google authentication takes place in the trusted system browser; Equalizer Pro never asks for or stores a Google password. Copy a song or video URL, return to Equalizer Pro, and choose **Paste link** to load it.
 
-YouTube entries are saved as canonical links in named playlists and always open in the official YouTube or YouTube Music app. This feature does not download, extract, convert, or cache YouTube audio. Playlist order and names are stored locally on this device. Opening a saved entry always uses the official YouTube destination; EqualizerPro does not capture its audio. EqualizerPro does not embed or capture YouTube playback. The local SoLoud EQ/DSP chain processes imported MP3, WAV, OGG, and FLAC files only. YouTube Premium offline downloads remain inside YouTube and cannot be exported as audio files by this app.
+YouTube entries are saved as canonical links in named playlists and always open in the official YouTube or YouTube Music app. This feature does not download, extract, convert, or cache YouTube audio. Playlist order and names are stored locally on this device. EqualizerPro does not embed or capture YouTube playback. The local SoLoud EQ/DSP chain processes imported MP3, WAV, OGG, and FLAC files only. YouTube Premium offline downloads remain inside YouTube and cannot be exported as audio files by this app.
 
 ## Supported platforms
 
@@ -188,6 +189,14 @@ gh workflow run build-ios.yml -f build_name=1.2.0 -f build_number=3
 ## Implementation notes
 
 The app uses `flutter_soloud` for low-latency playback, its 10-band parametric EQ and global DSP filters, and `audio_session` for mobile audio focus. It uses `desktop_drop` for drag-and-drop input, `file_picker` for browsing, `provider` for state, and `shared_preferences` for local settings. The live waveform comes from the audio engine's playback samples. No remote service is required and audio never leaves the device.
+
+
+## Custom preset persistence
+
+Custom EQ presets and their band gains are saved locally on the device and restored when EqualizerPro starts. Saving a preset with an existing custom name replaces that preset; built-in preset names remain reserved.
+
+The GitHub workspace uses a read-only Pull Requests endpoint; its token is held in memory for the session and is never written to app preferences.
+Malformed persisted preset entries are ignored on restore, and restored gain values are clamped to the supported EQ range.
 
 ## YouTube link playlists
 
