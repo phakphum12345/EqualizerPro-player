@@ -1329,6 +1329,7 @@ String formatDuration(Duration duration) {
   }
   return '$minutes:$seconds';
 }
+
 class LibraryPanel extends StatelessWidget {
   const LibraryPanel({super.key});
 
@@ -1418,4 +1419,3 @@ class LibraryPanel extends StatelessWidget {
     );
   }
 }
-
