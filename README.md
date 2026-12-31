@@ -196,3 +196,5 @@ Persistent native library hardening also rejects malformed filenames before deri
 ## Local audio library
 
 On supported native platforms, imported audio is stored in app-private storage and verified with SHA-256 when restored. Browser storage is provided separately by the IndexedDB adapter in PR #11.
+
+Identical imports are deduplicated by SHA-256. If the stored bytes are missing or fail verification, re-importing the original file repairs the app-private copy.
