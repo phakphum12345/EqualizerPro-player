@@ -1,10 +1,8 @@
-import 'package:flutter/material.dart';
-
+﻿import 'package:flutter/material.dart';
 import '../../../../core/markdown/markdown_runtime.dart';
 
 class PresetDocSheet extends StatelessWidget {
   final String doc;
-
   const PresetDocSheet({super.key, required this.doc});
 
   @override
@@ -24,12 +22,8 @@ class PresetDocSheet extends StatelessWidget {
             children: [
               Container(
                 margin: EdgeInsets.only(top: 12),
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.white24,
-                  borderRadius: BorderRadius.circular(2),
-                ),
+                width: 40, height: 4,
+                decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2)),
               ),
               Expanded(
                 child: SingleChildScrollView(
