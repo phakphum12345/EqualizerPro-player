@@ -140,7 +140,7 @@ class PlayerPanel extends StatelessWidget {
                                   track == null
                                       ? 'Your music stays private on this device'
                                       : '${track.extension} • ${track.displaySize} • '
-                                          '${track.id != null ? 'Saved on this device' : 'Local session'}',
+                                            '${track.id != null ? 'Saved on this device' : 'Local session'}',
                                   style: TextStyle(
                                     color: Colors.white.withValues(alpha: 0.48),
                                     fontSize: 12.5,
@@ -1389,9 +1389,7 @@ class LibraryPanel extends StatelessWidget {
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(
                     track.isAvailable ? Icons.music_note : Icons.cloud_off,
-                    color: selected
-                        ? const Color(0xFFC8FF3D)
-                        : Colors.white54,
+                    color: selected ? const Color(0xFFC8FF3D) : Colors.white54,
                   ),
                   title: Text(
                     track.name,
@@ -1401,9 +1399,9 @@ class LibraryPanel extends StatelessWidget {
                   subtitle: Text(
                     track.isAvailable
                         ? '${track.extension} • ${track.displaySize} • '
-                            'Saved on this device'
+                              'Saved on this device'
                         : '${track.extension} • File unavailable — '
-                            're-import required',
+                              're-import required',
                   ),
                   onTap: track.isAvailable
                       ? () => controller.playTrack(index)
