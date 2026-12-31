@@ -19,6 +19,8 @@ env:
 jobs:
   macos:
     name: Build and test macOS app
+    # Native macOS validation is post-merge/manual, not a PR merge gate.
+    if: github.event_name != 'pull_request'
     runs-on: macos-15
     timeout-minutes: 45
     steps:
