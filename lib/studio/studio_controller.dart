@@ -186,6 +186,49 @@ class StudioController extends ChangeNotifier {
     return (position.inMilliseconds / duration.inMilliseconds).clamp(0, 1);
   }
 
+  bool get hasDecodedLocalAudio => _source != null && _validHandle != null;
+
+  bool get isLocalOutputActive => isPlaying && hasDecodedLocalAudio;
+
+  bool get dspFiltersReady {
+    if (!isEngineReady || !_engine.isInitialized) return false;
+    try {
+      final filters = _engine.filters;
+      return filters.parametricEqFilter.isActive &&
+          filters.bassBoostFilter.isActive &&
+          filters.freeverbFilter.isActive &&
+          filters.waveShaperFilter.isActive &&
+          filters.compressorFilter.isActive &&
+          filters.limiterFilter.isActive;
+    } on Exception {
+      return false;
+    }
+  }
+
+  bool get isLocalDspLive =>
+      isLocalOutputActive && dspFiltersReady;
+
+  String get audioDiagnosticsMessage {
+    if (currentTrack == null) {
+      return 'Import a local audio track to inspect its processing route.';
+    }
+    if (!isEngineReady) {
+      return 'The SoLoud DSP engine is not ready on this device.';
+    }
+    if (!hasDecodedLocalAudio) {
+      return isLoadingTrack
+          ? 'The selected track is loading and being decoded.'
+          : 'The decoded audio voice is not ready. Try playing the track again.';
+    }
+    if (!dspFiltersReady) {
+      return 'One or more DSP filters are unavailable. Check the audio engine.';
+    }
+    if (!isPlaying) {
+      return 'The local audio route is ready. Press Play to start DSP processing.';
+    }
+    return 'Local audio is playing through the configured SoLoud DSP chain.';
+  }
+
   Future<void> initialize() async {
     await _restoreSettings();
     await _restoreLocalTracks();
