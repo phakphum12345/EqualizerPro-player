@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
-// Verify embedded playback stops at foreground boundaries.
+// Verify the embedded player pauses at foreground boundaries.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
