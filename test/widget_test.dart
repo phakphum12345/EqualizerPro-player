@@ -78,17 +78,17 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.text('Sound studio'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
 
-    await tester.tap(find.text('Presets'));
+    await tester.tap(find.text('EQ'));
     await tester.pumpAndSettle();
-    expect(find.text('Sound profiles'), findsOneWidget);
+    expect(find.text('Equalizer'), findsOneWidget);
 
-    await tester.tap(find.text('Library'));
+    await tester.tap(find.text('Music'));
     await tester.pumpAndSettle();
-    expect(find.text('Your library'), findsOneWidget);
+    expect(find.text('Music Player'), findsOneWidget);
 
-    await tester.tap(find.text('YouTube'));
+    await tester.tap(find.text('Video'));
     await tester.pumpAndSettle();
     expect(find.text('YouTube playlists'), findsOneWidget);
     expect(find.text('Open YouTube'), findsOneWidget);
