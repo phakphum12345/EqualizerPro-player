@@ -2,7 +2,7 @@ import 'package:equalizer_pro/youtube/youtube_playback_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
-// Exercise foreground-only YouTube lifecycle behavior.
+// Verify embedded playback stops at foreground boundaries.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
