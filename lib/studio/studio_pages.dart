@@ -447,6 +447,25 @@ class EffectsPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<StudioController>();
+    final youtube = context.watch<YoutubePlaybackController?>();
+    final isYoutube = youtube?.hasVideo ?? false;
+    final live = !isYoutube && controller.isLocalDspLive;
+    final dspReady =
+        !isYoutube &&
+        controller.dspFiltersReady &&
+        controller.hasDecodedLocalAudio;
+    final statusLabel = isYoutube
+        ? 'YOUTUBE · DSP OFF'
+        : live
+        ? 'DSP LIVE'
+        : dspReady
+        ? 'DSP READY'
+        : 'DSP IDLE';
+    final statusColor = isYoutube
+        ? const Color(0xFFEC4899)
+        : live
+        ? const Color(0xFF06B6D4)
+        : const Color(0xFFA1A1C0);
     return GlassPanel(
       padding: const EdgeInsets.all(22),
       child: Column(
@@ -459,13 +478,13 @@ class EffectsPanel extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                 decoration: BoxDecoration(
-                  color: const Color(0x185FE7FF),
+                  color: statusColor.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(99),
                 ),
-                child: const Text(
-                  'DSP LIVE',
+                child: Text(
+                  statusLabel,
                   style: TextStyle(
-                    color: Color(0xFF06B6D4),
+                    color: statusColor,
                     fontSize: 9,
                     fontWeight: FontWeight.w900,
                   ),
