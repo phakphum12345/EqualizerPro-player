@@ -61,14 +61,8 @@ abstract final class AppTheme {
           height: 1.45,
           color: AppColors.text,
         ),
-        bodySmall: TextStyle(
-          fontSize: 13,
-          color: AppColors.subText,
-        ),
-        labelSmall: TextStyle(
-          fontSize: 11,
-          color: AppColors.inactive,
-        ),
+        bodySmall: TextStyle(fontSize: 13, color: AppColors.subText),
+        labelSmall: TextStyle(fontSize: 11, color: AppColors.inactive),
       ),
       sliderTheme: const SliderThemeData(
         activeTrackColor: AppColors.primaryLight,
