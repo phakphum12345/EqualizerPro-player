@@ -41,6 +41,7 @@ class EqualizerAudioHandler extends BaseAudioHandler
   void publishPlaybackState({
     required bool playing,
     required Duration position,
+    required Duration duration,
     required int? queueIndex,
     required bool repeat,
     required bool shuffle,
@@ -57,7 +58,7 @@ class EqualizerAudioHandler extends BaseAudioHandler
         processingState: AudioProcessingState.ready,
         playing: playing,
         updatePosition: position,
-        bufferedPosition: position,
+        bufferedPosition: duration,
         speed: 1,
         queueIndex: queueIndex,
         repeatMode: repeat
