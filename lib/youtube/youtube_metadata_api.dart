@@ -115,7 +115,7 @@ class YoutubeMetadataApi {
 
   Future<YoutubeMetadataPage> search(String query, {String? pageToken}) => _get(
     '/v1/youtube/search',
-    {'q': query.trim(), if (pageToken != null) 'pageToken': pageToken},
+    {'q': query.trim(), 'pageToken': ?pageToken},
   );
 
   Future<YoutubeMetadataPage> playlistItems(
@@ -123,7 +123,7 @@ class YoutubeMetadataApi {
     String? pageToken,
   }) => _get('/v1/youtube/playlist-items', {
     'playlistId': playlistId,
-    if (pageToken != null) 'pageToken': pageToken,
+    'pageToken': ?pageToken,
   });
 
   Future<YoutubeMetadataPage> _get(
