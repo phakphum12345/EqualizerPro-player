@@ -1,3 +1,8 @@
+interface KVNamespace {
+  get(key: string): Promise<string | null>;
+  put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>;
+}
+
 export interface Env {
   YOUTUBE_DATA_API_KEY: string;
   ALLOWED_ORIGINS: string;
