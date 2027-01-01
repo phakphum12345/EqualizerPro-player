@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_soloud/flutter_soloud.dart';
@@ -53,7 +52,7 @@ class SystemAudioEqBridge {
         channels: Channels.stereo,
         format: BufferType.s16le,
       );
-      _handle = await _engine.play(_source!);
+      _handle = _engine.play(_source!);
       _subscription = _capture.events.listen(
         _onCaptureEvent,
         onError: (Object error, StackTrace stack) {
