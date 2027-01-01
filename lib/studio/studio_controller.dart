@@ -921,14 +921,14 @@ class StudioController extends ChangeNotifier {
     final engine = _engineInstance;
     final bridge = _systemAudioEqBridge;
     if (bridge != null) {
-      unawaited(bridge.stop().whenComplete(() {
-        if (engine?.isInitialized ?? false) engine!.deinit();
-      }));
+      unawaited(
+        bridge.stop().whenComplete(() {
+          if (engine?.isInitialized ?? false) engine!.deinit();
+        }),
+      );
     } else if (engine?.isInitialized ?? false) {
       engine!.deinit();
     }
     super.dispose();
   }
 }
-
-// Temporary formatting probe.
