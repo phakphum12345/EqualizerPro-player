@@ -374,6 +374,7 @@ class _PlaybackControls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<StudioController>();
+    final tight = compact || MediaQuery.sizeOf(context).width < 420;
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -383,7 +384,7 @@ class _PlaybackControls extends StatelessWidget {
           selected: controller.shuffle,
           onTap: controller.toggleShuffle,
         ),
-        SizedBox(width: compact ? 4 : 14),
+        SizedBox(width: tight ? 4 : 14),
         IconButton(
           tooltip: 'Previous track',
           onPressed: controller.tracks.isEmpty
@@ -392,7 +393,7 @@ class _PlaybackControls extends StatelessWidget {
           icon: const Icon(Icons.skip_previous_rounded),
           iconSize: 30,
         ),
-        SizedBox(width: compact ? 6 : 12),
+        SizedBox(width: tight ? 6 : 12),
         SizedBox(
           width: 62,
           height: 62,
@@ -420,7 +421,7 @@ class _PlaybackControls extends StatelessWidget {
                   ),
           ),
         ),
-        SizedBox(width: compact ? 6 : 12),
+        SizedBox(width: tight ? 6 : 12),
         IconButton(
           tooltip: 'Next track',
           onPressed: controller.tracks.isEmpty
@@ -429,7 +430,7 @@ class _PlaybackControls extends StatelessWidget {
           icon: const Icon(Icons.skip_next_rounded),
           iconSize: 30,
         ),
-        SizedBox(width: compact ? 4 : 14),
+        SizedBox(width: tight ? 4 : 14),
         _ToggleIconButton(
           tooltip: 'Repeat',
           icon: Icons.repeat_rounded,
