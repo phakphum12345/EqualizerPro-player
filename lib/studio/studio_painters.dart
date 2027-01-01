@@ -74,9 +74,14 @@ class WaveformPainter extends CustomPainter {
           ? math.max(4, wave * size.height * 0.92)
           : (6 + wave * 34 + average * 0.7) * envelope;
       final played = normalizedX <= progress;
+      final playedColor = Color.lerp(
+        const Color(0xFF8B5CF6),
+        const Color(0xFF2563EB),
+        normalizedX,
+      )!;
       final paint = Paint()
         ..color = played
-            ? const Color(0xFFC8FF3D)
+            ? playedColor
             : active
             ? const Color(0xFF52618A)
             : const Color(0xFF2A2A4A)
