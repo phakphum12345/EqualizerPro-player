@@ -47,7 +47,7 @@ describe("YouTube metadata worker", () => {
       watchUrl: "https://www.youtube.com/watch?v=abcdefghijk",
     });
     expect(body.nextPageToken).toBe("next_page");
-    expect(fetchMock.mock.calls[0][0].toString()).toContain("key=test-key");
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain("key=test-key");
   });
 
   it("rejects unapproved origins before contacting YouTube", async () => {
