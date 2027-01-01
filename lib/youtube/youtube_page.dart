@@ -9,7 +9,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../studio/studio_controller.dart';
 import '../playlist/unified_playlist_panel.dart';
 import 'youtube_link.dart';
-import 'youtube_metadata_api.dart';
 import 'youtube_playlist_store.dart';
 import 'youtube_video_player_page.dart';
 
@@ -23,14 +22,6 @@ class YoutubePage extends StatefulWidget {
 class _YoutubePageState extends State<YoutubePage> {
   final _linkController = TextEditingController();
   final _nameController = TextEditingController();
-  final _searchController = TextEditingController();
-  final _metadataApi = YoutubeMetadataApi();
-
-  List<YoutubeVideoMetadata> _searchResults = const [];
-  String? _searchNextPageToken;
-  String? _searchError;
-  bool _searching = false;
-  bool _importing = false;
 
   List<YoutubePlaylist> _playlists = const [];
   String? _selectedId;
@@ -51,8 +42,6 @@ class _YoutubePageState extends State<YoutubePage> {
   void dispose() {
     _linkController.dispose();
     _nameController.dispose();
-    _searchController.dispose();
-    _metadataApi.close();
     super.dispose();
   }
 
@@ -95,67 +84,37 @@ class _YoutubePageState extends State<YoutubePage> {
   Future<void> _search({bool loadMore = false}) async {
     final query = _searchController.text.trim();
     if (!_metadataApi.isConfigured) {
-      setState(() => _searchError =
-          'Search is not configured. Set YOUTUBE_API_BASE_URL to your deployed metadata Worker URL.');
+      setState(() => _searchError = 'Search is not configured. Set YOUTUBE_API_BASE_URL to your deployed metadata Worker URL.');
       return;
     }
     if (query.length < 2) {
       setState(() => _searchError = 'Enter at least two characters to search.');
       return;
     }
-    setState(() {
-      _searching = true;
-      _searchError = null;
-      if (!loadMore) {
-        _searchResults = const [];
-        _searchNextPageToken = null;
-      }
-    });
+    setState(() { _searching = true; _searchError = null; if (!loadMore) { _searchResults = const []; _searchNextPageToken = null; } });
     try {
-      final page = await _metadataApi.search(
-        query,
-        pageToken: loadMore ? _searchNextPageToken : null,
-      );
+      final page = await _metadataApi.search(query, pageToken: loadMore ? _searchNextPageToken : null);
       if (!mounted) return;
       setState(() {
         final seen = _searchResults.map((item) => item.videoId).toSet();
-        _searchResults = [
-          if (loadMore) ..._searchResults,
-          ...page.items.where((item) => seen.add(item.videoId)),
-        ];
+        _searchResults = [if (loadMore) ..._searchResults, ...page.items.where((item) => seen.add(item.videoId))];
         _searchNextPageToken = page.nextPageToken;
       });
     } catch (error) {
       if (!mounted) return;
       setState(() => _searchError = error.toString());
-    } finally {
-      if (mounted) setState(() => _searching = false);
-    }
+    } finally { if (mounted) setState(() => _searching = false); }
   }
 
   Future<void> _addSearchResult(YoutubeVideoMetadata video) async {
     final playlist = _selected;
     if (playlist == null) return;
     try {
-      final items = await (await _store).add(
-        playlist.id,
-        video.watchUrl,
-        title: video.title,
-        channelTitle: video.channelTitle,
-        thumbnailUrl: video.thumbnailUrl,
-      );
+      final items = await (await _store).add(playlist.id, video.watchUrl, title: video.title, channelTitle: video.channelTitle, thumbnailUrl: video.thumbnailUrl);
       if (!mounted) return;
-      setState(() {
-        _playlists = items;
-        _error = null;
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Video added to your playlist.')),
-      );
-    } catch (error) {
-      if (!mounted) return;
-      setState(() => _error = 'Could not save video: $error');
-    }
+      setState(() { _playlists = items; _error = null; });
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Video added to your playlist.')));
+    } catch (error) { if (mounted) setState(() => _error = 'Could not save video: $error'); }
   }
 
   String? _playlistIdFromInput(String raw) {
@@ -387,82 +346,17 @@ class _YoutubePageState extends State<YoutubePage> {
           const UnifiedPlaylistPanel(),
           const SizedBox(height: 14),
           _Panel(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text(
-                  'Search YouTube',
-                  style: TextStyle(fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  key: const Key('youtube-search-field'),
-                  controller: _searchController,
-                  textInputAction: TextInputAction.search,
-                  decoration: const InputDecoration(
-                    hintText: 'Song, artist or video title',
-                    prefixIcon: Icon(Icons.search),
-                  ),
-                  onSubmitted: (_) => _search(),
-                ),
-                const SizedBox(height: 10),
-                FilledButton.icon(
-                  key: const Key('youtube-search-button'),
-                  onPressed: _searching ? null : _search,
-                  icon: const Icon(Icons.search),
-                  label: const Text('Search videos'),
-                ),
-                if (_searchError != null) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    _searchError!,
-                    style: const TextStyle(color: Colors.orangeAccent),
-                  ),
-                ],
-                if (_searching)
-                  const Padding(
-                    padding: EdgeInsets.all(12),
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
-                for (final video in _searchResults)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: video.thumbnailUrl == null
-                        ? const Icon(Icons.ondemand_video)
-                        : Image.network(
-                            video.thumbnailUrl!,
-                            width: 88,
-                            height: 50,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) =>
-                                const Icon(Icons.ondemand_video),
-                          ),
-                    title: Text(
-                      video.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    subtitle: Text(video.channelTitle),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => YoutubeVideoPlayerPage(
-                          videoId: video.videoId,
-                        ),
-                      ),
-                    ),
-                    trailing: IconButton(
-                      tooltip: 'Add to playlist',
-                      onPressed: () => _addSearchResult(video),
-                      icon: const Icon(Icons.playlist_add),
-                    ),
-                  ),
-                if (_searchNextPageToken != null)
-                  OutlinedButton(
-                    onPressed: _searching ? null : () => _search(loadMore: true),
-                    child: const Text('Load more results'),
-                  ),
-              ],
-            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              const Text('Search YouTube', style: TextStyle(fontWeight: FontWeight.w800)),
+              const SizedBox(height: 10),
+              TextField(key: const Key('youtube-search-field'), controller: _searchController, textInputAction: TextInputAction.search, decoration: const InputDecoration(hintText: 'Song, artist or video title', prefixIcon: Icon(Icons.search)), onSubmitted: (_) => _search()),
+              const SizedBox(height: 10),
+              FilledButton.icon(key: const Key('youtube-search-button'), onPressed: _searching ? null : _search, icon: const Icon(Icons.search), label: const Text('Search videos')),
+              if (_searchError != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_searchError!, style: const TextStyle(color: Colors.orangeAccent))),
+              if (_searching) const Padding(padding: EdgeInsets.all(12), child: Center(child: CircularProgressIndicator())),
+              for (final video in _searchResults) ListTile(contentPadding: EdgeInsets.zero, leading: video.thumbnailUrl == null ? const Icon(Icons.ondemand_video) : Image.network(video.thumbnailUrl!, width: 88, height: 50, fit: BoxFit.cover, errorBuilder: (context, error, stackTrace) => const Icon(Icons.ondemand_video)), title: Text(video.title, maxLines: 2, overflow: TextOverflow.ellipsis), subtitle: Text(video.channelTitle), onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => YoutubeVideoPlayerPage(videoId: video.videoId))), trailing: IconButton(tooltip: 'Add to playlist', onPressed: () => _addSearchResult(video), icon: const Icon(Icons.playlist_add))),
+              if (_searchNextPageToken != null) OutlinedButton(onPressed: _searching ? null : () => _search(loadMore: true), child: const Text('Load more results')),
+            ]),
           ),
           const SizedBox(height: 14),
           _Panel(
@@ -524,21 +418,9 @@ class _YoutubePageState extends State<YoutubePage> {
               ],
             ),
           ),
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            onPressed: _loading || _importing ? null : _importPlaylist,
-            icon: _importing
-                ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.playlist_add_check),
-            label: Text(
-              _importing ? 'Importing playlist…' : 'Import YouTube playlist',
-            ),
-          ),
           const SizedBox(height: 14),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(onPressed: _loading || _importing ? null : _importPlaylist, icon: _importing ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.playlist_add_check), label: Text(_importing ? 'Importing playlist…' : 'Import YouTube playlist')),
           if (_loading)
             const Center(child: CircularProgressIndicator())
           else if (playlist != null)
@@ -673,18 +555,9 @@ class _Panel extends StatelessWidget {
 ).hasMatch(value)) return value;
     final normalized = value.contains('://') ? value : 'https://$value';
     final uri = Uri.tryParse(normalized);
-    if (uri == null ||
-        !{
-          'youtube.com',
-          'www.youtube.com',
-          'm.youtube.com',
-          'music.youtube.com',
-        }.contains(uri.host.toLowerCase())) {
-      return null;
-    }
+    if (uri == null || !{'youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com'}.contains(uri.host.toLowerCase())) return null;
     final playlistId = uri.queryParameters['list'];
-    return playlistId != null &&
-            RegExp(r'^[A-Za-z0-9_-]{10,80}
+    return playlistId != null && RegExp(r'^[A-Za-z0-9_-]{10,80}
     final link = YoutubeLink.tryParse(_linkController.text);
     final playlist = _selected;
     if (link == null || playlist == null) {
@@ -1101,76 +974,40 @@ class _Panel extends StatelessWidget {
     );
   }
 }
-).hasMatch(playlistId)
-        ? playlistId
-        : null;
+).hasMatch(playlistId) ? playlistId : null;
   }
 
   Future<void> _importPlaylist() async {
     final playlist = _selected;
     final playlistId = _playlistIdFromInput(_linkController.text);
-    if (playlist == null || playlistId == null) {
-      setState(() => _error = 'Enter a valid YouTube playlist URL or playlist ID.');
-      return;
-    }
-    if (!_metadataApi.isConfigured) {
-      setState(() => _error = 'Playlist import is not configured. Set YOUTUBE_API_BASE_URL.');
-      return;
-    }
-    setState(() {
-      _importing = true;
-      _error = null;
-    });
+    if (playlist == null || playlistId == null) { setState(() => _error = 'Enter a valid YouTube playlist URL or playlist ID.'); return; }
+    if (!_metadataApi.isConfigured) { setState(() => _error = 'Playlist import is not configured. Set YOUTUBE_API_BASE_URL.'); return; }
+    setState(() { _importing = true; _error = null; });
     var pageToken = '';
     var added = 0;
+    final seenPageTokens = <String>{};
     try {
       do {
-        final page = await _metadataApi.playlistItems(
-          playlistId,
-          pageToken: pageToken.isEmpty ? null : pageToken,
-        );
+        final page = await _metadataApi.playlistItems(playlistId, pageToken: pageToken.isEmpty ? null : pageToken);
         for (final video in page.items) {
-          final current = (await _store).load().firstWhere(
-            (item) => item.id == playlist.id,
-            orElse: () => playlist,
-          );
-          final alreadySaved = current.entries.any(
-            (entry) => entry.videoId == video.videoId,
-          );
-          await (await _store).add(
-            playlist.id,
-            video.watchUrl,
-            title: video.title,
-            channelTitle: video.channelTitle,
-            thumbnailUrl: video.thumbnailUrl,
-          );
-          if (!alreadySaved) added++;
+          final current = (await _store).load().firstWhere((item) => item.id == playlist.id, orElse: () => playlist);
+          final exists = current.entries.any((entry) => entry.videoId == video.videoId);
+          await (await _store).add(playlist.id, video.watchUrl, title: video.title, channelTitle: video.channelTitle, thumbnailUrl: video.thumbnailUrl);
+          if (!exists) added++;
         }
         pageToken = page.nextPageToken ?? '';
+        if (pageToken.isNotEmpty && !seenPageTokens.add(pageToken)) throw const FormatException('YouTube returned a repeated page token.');
       } while (pageToken.isNotEmpty);
       final items = (await _store).load();
       if (!mounted) return;
-      setState(() {
-        _playlists = items;
-        _linkController.clear();
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Imported $added new video links.')),
-      );
+      setState(() { _playlists = items; _linkController.clear(); });
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Imported $added new video links.')));
     } catch (error) {
       final items = (await _store).load();
       if (!mounted) return;
-      setState(() {
-        _playlists = items;
-        _error = added > 0
-            ? 'Imported $added links; remaining pages failed: $error'
-            : 'Playlist import failed: $error';
-      });
-    } finally {
-      if (mounted) setState(() => _importing = false);
-    }
+      setState(() { _playlists = items; _error = added > 0 ? 'Imported $added links; remaining pages failed: $error' : 'Playlist import failed: $error'; });
+    } finally { if (mounted) setState(() => _importing = false); }
   }
-
   Future<void> _add() async {
     final link = YoutubeLink.tryParse(_linkController.text);
     final playlist = _selected;
