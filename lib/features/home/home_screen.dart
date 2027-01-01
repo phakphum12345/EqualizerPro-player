@@ -1,9 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../equalizer/five_band_equalizer_panel.dart';
+import '../player/now_playing_screen.dart';
 
 import '../../playlist/unified_playlist_panel.dart';
 import '../../studio/studio_controller.dart';
@@ -77,7 +79,16 @@ class HomeScreen extends StatelessWidget {
                 title: 'Music Player',
                 subtitle: 'เล่นเพลงและ Playlist',
                 color: const Color(0xFF8B5CF6),
-                onTap: () => controller.selectTab(1),
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  showModalBottomSheet<void>(
+                    context: context,
+                    isScrollControlled: true,
+                    useSafeArea: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (_) => const NowPlayingScreen(),
+                  );
+                },
               ),
               const SizedBox(height: 12),
               _HomeMenuCard(
