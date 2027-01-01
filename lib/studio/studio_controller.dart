@@ -501,6 +501,8 @@ class StudioController extends ChangeNotifier {
     spatialAudio = preferences.getDouble('effect.spatial') ?? spatialAudio;
     stereoWidth = preferences.getDouble('effect.width') ?? stereoWidth;
     outputGain = preferences.getDouble('effect.output') ?? outputGain;
+    preampDb = preferences.getDouble('effect.preamp') ?? preampDb;
+    _globalFallbackPreampDb = preampDb;
     normalize = preferences.getBool('effect.normalize') ?? normalize;
     warmSaturation = preferences.getBool('effect.warm') ?? warmSaturation;
     equalizerEnabled = preferences.getBool('eq.enabled') ?? equalizerEnabled;
@@ -556,6 +558,8 @@ class StudioController extends ChangeNotifier {
       for (var i = 0; i < bands.length; i++) bands[i].copyWith(gain: gains[i]),
     ];
     activePresetName = profile?.presetName ?? _globalFallbackPresetName;
+    preampDb = profile?.preampDb ?? _globalFallbackPreampDb;
+    _runDsp(() => _engine.setGlobalVolume(effectiveOutputGain));
   }
 
   void _persistActiveEqProfile() {
@@ -564,12 +568,14 @@ class StudioController extends ChangeNotifier {
     if (trackId == null) {
       _globalFallbackGains = List<double>.unmodifiable(gains);
       _globalFallbackPresetName = activePresetName;
+      _globalFallbackPreampDb = preampDb;
       unawaited(_persistSettings());
       return;
     }
     _trackEqProfiles[trackId] = TrackEqProfile(
       presetName: activePresetName,
       gains: List<double>.unmodifiable(gains),
+      preampDb: preampDb,
     );
     _queueTrackProfileSave();
   }
@@ -632,6 +638,7 @@ class StudioController extends ChangeNotifier {
     await preferences.setDouble('effect.spatial', spatialAudio);
     await preferences.setDouble('effect.width', stereoWidth);
     await preferences.setDouble('effect.output', outputGain);
+    await preferences.setDouble('effect.preamp', preampDb);
     await preferences.setBool('effect.normalize', normalize);
     await preferences.setBool('effect.warm', warmSaturation);
     await preferences.setBool('eq.enabled', equalizerEnabled);
