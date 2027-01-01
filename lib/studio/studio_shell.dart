@@ -77,6 +77,7 @@ class _StudioShellState extends State<StudioShell> {
     if (controller.isPlaying && youtube.hasVideo) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && controller.isPlaying && youtube.hasVideo) {
+          youtube.pauseForHiddenPage();
           youtube.clear();
         }
       });
