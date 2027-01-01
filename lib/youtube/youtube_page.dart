@@ -248,9 +248,7 @@ class _YoutubePageState extends State<YoutubePage> {
         _linkController.clear();
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Imported $added new video links.'),
-        ),
+        SnackBar(content: Text('Imported $added new video links.')),
       );
     } catch (error) {
       final items = (await _store).load();
