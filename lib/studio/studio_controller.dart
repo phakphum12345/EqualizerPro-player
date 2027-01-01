@@ -1004,6 +1004,18 @@ class StudioController extends ChangeNotifier {
     _persistActiveEqProfile();
   }
 
+  void updateBandGroup(List<int> indices, double value) {
+    final gain = value.clamp(-12.0, 12.0).toDouble();
+    for (final index in indices) {
+      if (index < 0 || index >= bands.length) continue;
+      bands[index] = bands[index].copyWith(gain: gain);
+    }
+    activePresetName = 'Custom mix';
+    _runDsp(_applyEqualizerBands);
+    notifyListeners();
+    _persistActiveEqProfile();
+  }
+
   void reorderBand(int oldIndex, int newIndex) {
     final band = bands.removeAt(oldIndex);
     bands.insert(newIndex, band);
@@ -1016,8 +1028,12 @@ class StudioController extends ChangeNotifier {
       for (final band in bands)
         band.copyWith(gain: preset.gains[_bandIndex(band)]),
     ];
+    preampDb = preset.preampDb.clamp(-12, 12).toDouble();
     activePresetName = preset.name;
-    _runDsp(_applyEqualizerBands);
+    _runDsp(() {
+      _applyEqualizerBands();
+      _engine.setGlobalVolume(effectiveOutputGain);
+    });
     notifyListeners();
     _persistActiveEqProfile();
     _setMessage('${preset.name} preset is processing live audio.');
@@ -1125,11 +1141,17 @@ class StudioController extends ChangeNotifier {
     unawaited(_persistSettings());
   }
 
+  void setPreampDb(double value) {
+    preampDb = value.clamp(-12.0, 12.0).toDouble();
+    _runDsp(() => _engine.setGlobalVolume(effectiveOutputGain));
+    notifyListeners();
+    _persistActiveEqProfile();
+    unawaited(_persistSettings());
+  }
+
   void setOutputGain(double value) {
     outputGain = value;
-    _runDsp(
-      () => _engine.setGlobalVolume(DspParameterMapper.outputGain(value)),
-    );
+    _runDsp(() => _engine.setGlobalVolume(effectiveOutputGain));
     notifyListeners();
     unawaited(_persistSettings());
   }
