@@ -42,7 +42,7 @@ class YoutubePlaybackController extends ChangeNotifier
     required String videoId,
     required String title,
     required String channelTitle,
-  }) {
+  }) async {
     final previous = _playerController;
     _playerController = null;
     if (previous != null) await previous.close();
