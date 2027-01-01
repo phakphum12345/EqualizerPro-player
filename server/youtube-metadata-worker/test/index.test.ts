@@ -76,6 +76,37 @@ describe("YouTube metadata worker", () => {
     expect(invalidPlaylist.status).toBe(400);
   });
 
+  it("returns playlist video metadata and the next page token", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      items: [{
+        snippet: {
+          title: "Playlist song",
+          channelTitle: "Playlist artist",
+          resourceId: { videoId: "abcdefghijk" },
+        },
+      }],
+      nextPageToken: "playlist-next",
+    }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await worker.fetch(
+      new Request("https://worker.example.test/v1/youtube/playlist-items?playlistId=PL1234567890&pageToken=page-1", {
+        headers: { origin: "https://app.example.test", "cf-connecting-ip": "192.0.2.2" },
+      }),
+      env as never,
+    );
+    const body = await response.json() as { items: Array<Record<string, unknown>>; nextPageToken: string };
+
+    expect(response.status).toBe(200);
+    expect(body.items[0]).toMatchObject({
+      videoId: "abcdefghijk",
+      title: "Playlist song",
+      channelTitle: "Playlist artist",
+    });
+    expect(body.nextPageToken).toBe("playlist-next");
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain("playlistId=PL1234567890");
+  });
+
   it("maps YouTube quota exhaustion to HTTP 429", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({
       error: { errors: [{ reason: "quotaExceeded" }], message: "quota" },
