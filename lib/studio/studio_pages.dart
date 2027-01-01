@@ -130,7 +130,10 @@ class PlayerPanel extends StatelessWidget {
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          _AlbumArtwork(active: track != null, size: compact ? 78 : 148),
+                          _AlbumArtwork(
+                            active: track != null,
+                            size: compact ? 78 : 148,
+                          ),
                           const SizedBox(width: 18),
                           Expanded(
                             child: Column(
