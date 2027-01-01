@@ -111,6 +111,12 @@ class StudioController extends ChangeNotifier {
   double spatialAudio = 0.34;
   double stereoWidth = 0.68;
   double outputGain = 0.76;
+  double preampDb = 0;
+  double _globalFallbackPreampDb = 0;
+
+  double get effectiveOutputGain =>
+      DspParameterMapper.outputGain(outputGain) *
+      DspParameterMapper.equalizerLinearGain(preampDb);
   bool normalize = true;
   bool warmSaturation = false;
   Duration position = Duration.zero;
@@ -263,7 +269,7 @@ class StudioController extends ChangeNotifier {
         lowLatency: false,
       );
       _engine
-        ..setGlobalVolume(outputGain)
+        ..setGlobalVolume(effectiveOutputGain)
         ..setVisualizationEnabled(true)
         ..setFftSmoothing(0.72);
       _audioData = AudioData(GetSamplesKind.wave);
@@ -324,7 +330,7 @@ class StudioController extends ChangeNotifier {
         if (event.begin) {
           if (event.type == AudioInterruptionType.duck) {
             _engine.fadeGlobalVolume(
-              outputGain * 0.2,
+              effectiveOutputGain * 0.2,
               const Duration(milliseconds: 250),
             );
           } else {
@@ -336,7 +342,7 @@ class StudioController extends ChangeNotifier {
           }
         } else if (event.type == AudioInterruptionType.duck) {
           _engine.fadeGlobalVolume(
-            outputGain,
+            effectiveOutputGain,
             const Duration(milliseconds: 250),
           );
         }
