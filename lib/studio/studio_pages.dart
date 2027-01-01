@@ -1,5 +1,6 @@
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
@@ -130,9 +131,17 @@ class PlayerPanel extends StatelessWidget {
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          _AlbumArtwork(
-                            active: track != null,
-                            size: compact ? 78 : 148,
+                          GestureDetector(
+                            onTap: track == null
+                                ? null
+                                : () {
+                                    HapticFeedback.lightImpact();
+                                    controller.togglePlayback();
+                                  },
+                            child: _AlbumArtwork(
+                              active: track != null,
+                              size: compact ? 78 : 148,
+                            ),
                           ),
                           const SizedBox(width: 18),
                           Expanded(
@@ -174,7 +183,9 @@ class PlayerPanel extends StatelessWidget {
                             gains: controller.bands
                                 .map((band) => band.gain)
                                 .toList(),
-                            samples: controller.waveSamples,
+                            samples: controller.waveSamples
+                                .take(32)
+                                .toList(growable: false),
                             active: track != null,
                           ),
                         ),
@@ -395,8 +406,8 @@ class _PlaybackControls extends StatelessWidget {
         ),
         SizedBox(width: tight ? 6 : 12),
         SizedBox(
-          width: 62,
-          height: 62,
+          width: compact ? 62 : 72,
+          height: compact ? 62 : 72,
           child: FilledButton(
             style: FilledButton.styleFrom(
               shape: const CircleBorder(),
