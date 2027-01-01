@@ -213,8 +213,9 @@ class UnifiedPlaylistStore {
     final current = load();
     final updated = current.map((playlist) {
       if (playlist.id != playlistId ||
-          playlist.entries.any((e) => e.id == entry.id))
+          playlist.entries.any((e) => e.id == entry.id)) {
         return playlist;
+      }
       return playlist.copyWith(entries: [...playlist.entries, entry]);
     }).toList();
     if (!current.any((p) => p.id == playlistId)) {
@@ -253,8 +254,9 @@ class UnifiedPlaylistStore {
           oldIndex < 0 ||
           oldIndex >= p.entries.length ||
           newIndex < 0 ||
-          newIndex >= p.entries.length)
+          newIndex >= p.entries.length) {
         return p;
+      }
       final entries = p.entries.toList();
       final entry = entries.removeAt(oldIndex);
       entries.insert(newIndex, entry);
