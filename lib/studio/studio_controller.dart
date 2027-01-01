@@ -635,7 +635,10 @@ class StudioController extends ChangeNotifier {
       return;
     }
     if (defaultTargetPlatform != TargetPlatform.android) {
-      _setMessage('System audio EQ capture is available on Android only.', true);
+      _setMessage(
+        'System audio EQ capture is available on Android only.',
+        true,
+      );
       return;
     }
     final bridge = _systemAudioEqBridge ??= SystemAudioEqBridge(
