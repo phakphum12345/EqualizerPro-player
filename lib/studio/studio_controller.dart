@@ -247,9 +247,11 @@ class StudioController extends ChangeNotifier {
       final session = await AudioSession.instance;
       await session.configure(const AudioSessionConfiguration.music());
       await session.setActive(true);
-      _updateAudioOutputRoute(
-        await session.getDevices(includeInputs: false),
-      );
+      if (_supportsAudioDeviceEnumeration) {
+        _updateAudioOutputRoute(
+          await session.getDevices(includeInputs: false),
+        );
+      }
       await _engine.init(
         automaticCleanup: true,
         bufferSize: 1024,
@@ -275,6 +277,11 @@ class StudioController extends ChangeNotifier {
     }
   }
 
+  bool get _supportsAudioDeviceEnumeration =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
+
   void _listenForAudioInterruptions(AudioSession session) {
     _subscriptions.add(
       session.becomingNoisyEventStream.listen((_) {
@@ -287,19 +294,21 @@ class StudioController extends ChangeNotifier {
         }
       }),
     );
-    _subscriptions.add(
-      session.devicesChangedEventStream.listen((_) async {
-        final devices = await session.getDevices(includeInputs: false);
-        _updateAudioOutputRoute(devices);
-        if (devices.isEmpty && isPlaying) {
-          final handle = _validHandle;
-          if (handle != null) _engine.setPause(handle, true);
-          isPlaying = false;
-          _publishAudioServiceState();
-        }
-        notifyListeners();
-      }),
-    );
+    if (_supportsAudioDeviceEnumeration) {
+      _subscriptions.add(
+        session.devicesChangedEventStream.listen((_) async {
+          final devices = await session.getDevices(includeInputs: false);
+          _updateAudioOutputRoute(devices);
+          if (devices.isEmpty && isPlaying) {
+            final handle = _validHandle;
+            if (handle != null) _engine.setPause(handle, true);
+            isPlaying = false;
+            _publishAudioServiceState();
+          }
+          notifyListeners();
+        }),
+      );
+    }
     _subscriptions.add(
       session.interruptionEventStream.listen((event) {
         if (!isEngineReady) return;
