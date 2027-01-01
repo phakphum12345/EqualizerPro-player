@@ -14,6 +14,11 @@ on:
         description: Build number
         required: true
         default: "3"
+      require_android_release_signing:
+        description: Fail unless protected Android release signing is configured
+        required: false
+        type: boolean
+        default: false
   pull_request:
   push:
     branches:
@@ -119,6 +124,47 @@ jobs:
       - name: Install packages
         run: flutter pub get
 
+      - name: Prepare Android release signing
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          REQUIRE_ANDROID_RELEASE_SIGNING: ${{ inputs.require_android_release_signing || false }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${ANDROID_KEYSTORE_BASE64:-}" && -z "${ANDROID_KEYSTORE_PASSWORD:-}" && -z "${ANDROID_KEY_ALIAS:-}" && -z "${ANDROID_KEY_PASSWORD:-}" ]]; then
+            if [[ "${REQUIRE_ANDROID_RELEASE_SIGNING}" == "true" ]]; then
+              echo "Release signing was required but Android signing secrets are not configured." >&2
+              exit 1
+            fi
+            echo "ANDROID_SIGNING_MODE=debug-fallback" >> "$GITHUB_ENV"
+            {
+              echo "## Android signing"
+              echo "- Status: DEBUG FALLBACK — this artifact is not for production distribution."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "Missing required Android signing secret: $name" >&2
+              exit 1
+            fi
+          done
+
+          keystore_path="$RUNNER_TEMP/equalizerpro-release.jks"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore_path"
+          test -s "$keystore_path"
+          {
+            echo "ANDROID_KEYSTORE_PATH=$keystore_path"
+            echo "ANDROID_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD"
+            echo "ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS"
+            echo "ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD"
+            echo "ANDROID_SIGNING_MODE=release"
+          } >> "$GITHUB_ENV"
+
       - name: Build Android release packages
         run: |
           flutter build apk --release --build-name="$BUILD_NAME" --build-number="$BUILD_NUMBER" --dart-define=YOUTUBE_API_BASE_URL="$YOUTUBE_API_BASE_URL"
@@ -131,10 +177,34 @@ jobs:
           mkdir -p packaging/android
           cp build/app/outputs/flutter-apk/app-release.apk "packaging/android/equalizer-pro-${BUILD_NAME}-${BUILD_NUMBER}.apk"
           cp build/app/outputs/bundle/release/app-release.aab "packaging/android/equalizer-pro-${BUILD_NAME}-${BUILD_NUMBER}.aab"
-          (
-            cd packaging/android
-            sha256sum *.apk *.aab > SHA256SUMS.txt
-          )
+
+      - name: Verify Android signing and record certificate fingerprints
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd packaging/android
+          if [[ "${ANDROID_SIGNING_MODE}" == "release" ]]; then
+            sdk_root="${ANDROID_SDK_ROOT:-${ANDROID_HOME:?ANDROID_HOME is required}}"
+            apksigner="$(find "$sdk_root/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+            test -x "$apksigner"
+            "$apksigner" verify --verbose --print-certs "equalizer-pro-${BUILD_NAME}-${BUILD_NUMBER}.apk" > APK-SIGNATURE.txt
+            jarsigner -verify "equalizer-pro-${BUILD_NAME}-${BUILD_NUMBER}.aab"
+            keytool -list -v -keystore "$ANDROID_KEYSTORE_PATH" -alias "$ANDROID_KEY_ALIAS" -storepass:env ANDROID_KEYSTORE_PASSWORD | awk '/SHA1:|SHA256:/{print}' > SIGNING-CERT-FINGERPRINTS.txt
+            echo "RELEASE_SIGNED" > SIGNING-STATUS.txt
+            {
+              echo "## Android signing"
+              echo "- Status: release keystore signature verified."
+              echo "- Certificate fingerprints are included in the artifact."
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "DEBUG_FALLBACK_NOT_FOR_PRODUCTION" > SIGNING-STATUS.txt
+            {
+              echo "## Android signing"
+              echo "- Status: debug key fallback. Do not distribute these artifacts as production releases."
+              echo "- Configure the four protected Android signing secrets and rerun with release signing required."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          find . -maxdepth 1 -type f ! -name SHA256SUMS.txt -printf '%f\0' | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
 
       - name: Verify Android checksums
         shell: bash
