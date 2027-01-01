@@ -1,0 +1,14 @@
+{
+  "name": "equalizerpro-youtube-metadata-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20261201.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}
