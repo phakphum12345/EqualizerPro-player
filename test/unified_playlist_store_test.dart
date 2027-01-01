@@ -88,7 +88,10 @@ void main() {
   test('persists favorite state and restores it from a new store', () async {
     var playlists = await store.create('Favorites');
     final id = playlists.single.id;
-    playlists = await store.addYoutube(id, 'https://youtu.be/dQw4w9WgXcQ');
+    playlists = await store.addYoutube(
+      id,
+      'https://youtu.be/dQw4w9WgXcQ',
+    );
     final entryId = playlists.single.entries.single.id;
 
     playlists = await store.toggleFavorite(id, entryId);
