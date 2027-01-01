@@ -11,7 +11,7 @@ void main() {
       playerFactory: (_) => fake,
     );
 
-    controller.playVideo(
+    await controller.playVideo(
       videoId: 'M7lc1UVf-VE',
       title: 'Example video',
       channelTitle: 'Example channel',
