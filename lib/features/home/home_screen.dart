@@ -226,8 +226,8 @@ class EqualizerScreen extends StatelessWidget {
               SizedBox(height: 14),
               FiveBandEqualizerPanel(),
               ExpansionTile(
-                title: const Text('Advanced 10-band EQ'),
-                children: const [EqualizerPanel()],
+                title: Text('Advanced 10-band EQ'),
+                children: [EqualizerPanel()],
               ),
               SizedBox(height: 14),
               AudioDiagnosticsPanel(),
