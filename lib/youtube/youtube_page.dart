@@ -162,7 +162,7 @@ class _YoutubePageState extends State<YoutubePage> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _error = 'Could not save video: ' + error.toString();
+        _error = 'Could not save video: $error';
       });
     }
   }
@@ -176,7 +176,7 @@ class _YoutubePageState extends State<YoutubePage> {
     }
 
     if (isValid(value)) return value;
-    final normalized = value.contains('://') ? value : 'https://' + value;
+    final normalized = value.contains('://') ? value : 'https://$value';
     final uri = Uri.tryParse(normalized);
     const allowedHosts = {
       'youtube.com',
@@ -249,7 +249,7 @@ class _YoutubePageState extends State<YoutubePage> {
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Imported ' + added.toString() + ' new video links.'),
+          content: Text('Imported $added new video links.'),
         ),
       );
     } catch (error) {
@@ -258,11 +258,8 @@ class _YoutubePageState extends State<YoutubePage> {
       setState(() {
         _playlists = items;
         _error = added > 0
-            ? 'Imported ' +
-                  added.toString() +
-                  ' links; later pages failed: ' +
-                  error.toString()
-            : 'Playlist import failed: ' + error.toString();
+            ? 'Imported $added links; later pages failed: $error'
+            : 'Playlist import failed: $error';
       });
     } finally {
       if (mounted) {
