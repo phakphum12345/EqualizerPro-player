@@ -50,7 +50,10 @@ class FiveBandEqualizerPanel extends StatelessWidget {
                 const Expanded(
                   child: Text(
                     'Equalizer',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
                 Container(
