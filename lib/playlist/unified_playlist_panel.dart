@@ -138,7 +138,9 @@ class _UnifiedPlaylistPanelState extends State<UnifiedPlaylistPanel> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Delete playlist?'),
-        content: Text('Delete ${playlist.name}? The original audio files will remain in your library.'),
+        content: Text(
+          'Delete ${playlist.name}? The original audio files will remain in your library.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -179,15 +181,22 @@ class _UnifiedPlaylistPanelState extends State<UnifiedPlaylistPanel> {
 
   Future<void> _open(UnifiedPlaylistEntry entry) async {
     if (entry.source == PlaylistSource.youtubeLink && entry.url != null) {
-      await launchUrl(Uri.parse(entry.url!), mode: LaunchMode.externalApplication);
+      await launchUrl(
+        Uri.parse(entry.url!),
+        mode: LaunchMode.externalApplication,
+      );
       return;
     }
     final studio = context.read<StudioController>();
-    final index = studio.tracks.indexWhere((track) => track.id == entry.sourceId);
+    final index = studio.tracks.indexWhere(
+      (track) => track.id == entry.sourceId,
+    );
     if (index >= 0) {
       await studio.playTrack(index);
     } else {
-      setState(() => _error = 'This local audio file is no longer in your library.');
+      setState(
+        () => _error = 'This local audio file is no longer in your library.',
+      );
     }
   }
 
@@ -239,7 +248,8 @@ class _UnifiedPlaylistPanelState extends State<UnifiedPlaylistPanel> {
                   for (final item in _playlists)
                     DropdownMenuItem(value: item.id, child: Text(item.name)),
                 ],
-                onChanged: (value) => setState(() => _selectedPlaylistId = value),
+                onChanged: (value) =>
+                    setState(() => _selectedPlaylistId = value),
               ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
@@ -279,13 +289,18 @@ class _UnifiedPlaylistPanelState extends State<UnifiedPlaylistPanel> {
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: Text(_error!, style: const TextStyle(color: Colors.redAccent)),
+                child: Text(
+                  _error!,
+                  style: const TextStyle(color: Colors.redAccent),
+                ),
               ),
             const Divider(),
             if (playlist == null || playlist.entries.isEmpty)
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 16),
-                child: Text('Add local tracks or YouTube links to start your queue.'),
+                child: Text(
+                  'Add local tracks or YouTube links to start your queue.',
+                ),
               )
             else
               ReorderableListView.builder(
