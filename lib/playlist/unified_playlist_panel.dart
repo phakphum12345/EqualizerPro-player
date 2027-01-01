@@ -203,7 +203,9 @@ class _UnifiedPlaylistPanelState extends State<UnifiedPlaylistPanel> {
   @override
   Widget build(BuildContext context) {
     final playlist = _selected;
-    final tracks = context.watch<StudioController>().tracks
+    final tracks = context
+        .watch<StudioController>()
+        .tracks
         .where((track) => track.id != null && track.isAvailable)
         .toList(growable: false);
 
@@ -343,5 +345,3 @@ class _UnifiedPlaylistPanelState extends State<UnifiedPlaylistPanel> {
     );
   }
 }
-
-// Temporary formatting probe.
