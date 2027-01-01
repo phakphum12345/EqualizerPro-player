@@ -50,10 +50,7 @@ class YoutubeVideoMetadata {
 }
 
 class YoutubeMetadataPage {
-  const YoutubeMetadataPage({
-    required this.items,
-    this.nextPageToken,
-  });
+  const YoutubeMetadataPage({required this.items, this.nextPageToken});
 
   final List<YoutubeVideoMetadata> items;
   final String? nextPageToken;
@@ -116,10 +113,8 @@ class YoutubeMetadataApi {
                 (uri.host == 'localhost' || uri.host == '127.0.0.1')));
   }
 
-  Future<YoutubeMetadataPage> search(
-    String query, {
-    String? pageToken,
-  }) => _get(
+  Future<YoutubeMetadataPage> search(String query, {String? pageToken}) =>
+      _get(
     '/v1/youtube/search',
     {'q': query.trim(), if (pageToken != null) 'pageToken': pageToken},
   );
@@ -127,13 +122,10 @@ class YoutubeMetadataApi {
   Future<YoutubeMetadataPage> playlistItems(
     String playlistId, {
     String? pageToken,
-  }) => _get(
-    '/v1/youtube/playlist-items',
-    {
-      'playlistId': playlistId,
-      if (pageToken != null) 'pageToken': pageToken,
-    },
-  );
+  }) => _get('/v1/youtube/playlist-items', {
+    'playlistId': playlistId,
+    if (pageToken != null) 'pageToken': pageToken,
+  });
 
   Future<YoutubeMetadataPage> _get(
     String path,
@@ -142,9 +134,9 @@ class YoutubeMetadataApi {
     if (!isConfigured) {
       throw const YoutubeApiException(503, 'provider_not_configured');
     }
-    final uri = Uri.parse('$baseUrl$path').replace(
-      queryParameters: {...parameters, 'maxResults': '50'},
-    );
+    final uri = Uri.parse(
+      '$baseUrl$path',
+    ).replace(queryParameters: {...parameters, 'maxResults': '50'});
     final response = await _client.get(
       uri,
       headers: const {'accept': 'application/json'},
