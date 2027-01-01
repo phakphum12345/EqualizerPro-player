@@ -25,6 +25,7 @@ class EqualizerPreset {
     required this.gains,
     required this.accentValue,
     this.isCustom = false,
+    this.preampDb = 0,
   });
 
   final String name;
@@ -33,6 +34,7 @@ class EqualizerPreset {
   final List<double> gains;
   final int accentValue;
   final bool isCustom;
+  final double preampDb;
 }
 
 class AudioTrack {
