@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:equalizer_pro/studio/studio_controller.dart';
 import 'package:equalizer_pro/studio/studio_pages.dart';
 
+// Formatter preview trigger.
 void main() {
   testWidgets('diagnostics never reports DSP live without a local voice', (
     tester,
