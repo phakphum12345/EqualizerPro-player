@@ -1,3 +1,4 @@
+// dart format off
 import 'package:equalizer_pro/features/equalizer/five_band_equalizer_panel.dart';
 import 'package:equalizer_pro/studio/studio_controller.dart';
 import 'package:equalizer_pro/youtube/youtube_playback_controller.dart';
@@ -47,3 +48,4 @@ void main() {
     controller.dispose();
   });
 }
+// dart format on
