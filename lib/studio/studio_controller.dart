@@ -24,24 +24,26 @@ class StudioController extends ChangeNotifier {
     LocalAudioLibrary? localAudioLibrary,
     this.audioHandler,
   }) : _localLibrary = localAudioLibrary {
-    audioHandler
-      ?..onPlay = () async {
+    final handler = audioHandler;
+    if (handler != null) {
+      handler.onPlay = () async {
         if (!isPlaying) await togglePlayback();
-      }
-      ..onPause = () async {
+      };
+      handler.onPause = () async {
         if (isPlaying) await togglePlayback();
-      }
-      ..onStop = () async {
+      };
+      handler.onStop = () async {
         if (isPlaying) await togglePlayback();
-      }
-      ..onPrevious = () => skip(-1)
-      ..onNext = () => skip(1)
-      ..onSeek = (value) async {
+      };
+      handler.onPrevious = () => skip(-1);
+      handler.onNext = () => skip(1);
+      handler.onSeek = (value) async {
         if (duration.inMilliseconds > 0) {
           await seek(value.inMilliseconds / duration.inMilliseconds);
         }
-      }
-      ..onSkipToQueueItem = playTrack;
+      };
+      handler.onSkipToQueueItem = playTrack;
+    }
   }
 
   static const _frequencies = <String>[
@@ -218,7 +220,7 @@ class StudioController extends ChangeNotifier {
       return isLoadingTrack
           ? 'The selected track is loading and being decoded.'
           : 'The decoded audio voice is not ready. '
-              'Try playing the track again.';
+            'Try playing the track again.';
     }
     if (!dspFiltersReady) {
       return 'One or more DSP filters are unavailable. Check the audio engine.';
