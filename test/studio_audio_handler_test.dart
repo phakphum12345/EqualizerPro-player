@@ -28,7 +28,9 @@ void main() {
       expect(sought, const Duration(seconds: 42));
     });
 
-    test('publishes local track metadata and truthful playback state', () async {
+    test(
+      'publishes local track metadata and truthful playback state',
+      () async {
       final handler = EqualizerAudioHandler();
       const item = MediaItem(
         id: 'local-track-1',
@@ -51,17 +53,21 @@ void main() {
       expect(state.updatePosition, const Duration(seconds: 12));
       expect(state.shuffleMode, AudioServiceShuffleMode.all);
       expect(state.repeatMode, AudioServiceRepeatMode.none);
-      expect(state.queueIndex, 0);
-    });
+        expect(state.queueIndex, 0);
+      },
+    );
 
-    test('clears the active item and reports idle when queue is empty', () async {
+    test(
+      'clears the active item and reports idle when queue is empty',
+      () async {
       final handler = EqualizerAudioHandler();
       handler.clearCurrentItem();
 
       expect(await handler.mediaItem.first, isNull);
       final state = await handler.playbackState.first;
       expect(state.playing, isFalse);
-      expect(state.processingState, AudioProcessingState.idle);
-    });
+        expect(state.processingState, AudioProcessingState.idle);
+      },
+    );
   });
 }
