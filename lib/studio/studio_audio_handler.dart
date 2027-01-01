@@ -5,7 +5,8 @@ import 'package:audio_service/audio_service.dart';
 /// The handler owns notification/lock-screen metadata and transport controls;
 /// the StudioController remains the single owner of the decoded audio and DSP
 /// graph. It never accepts or publishes embedded YouTube media.
-class EqualizerAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
+class EqualizerAudioHandler extends BaseAudioHandler
+    with QueueHandler, SeekHandler {
   Future<void> Function()? onPlay;
   Future<void> Function()? onPause;
   Future<void> Function()? onStop;
@@ -16,7 +17,9 @@ class EqualizerAudioHandler extends BaseAudioHandler with QueueHandler, SeekHand
 
   void publishQueue(List<MediaItem> items, {int? currentIndex}) {
     queue.add(List<MediaItem>.unmodifiable(items));
-    if (currentIndex != null && currentIndex >= 0 && currentIndex < items.length) {
+    if (currentIndex != null &&
+        currentIndex >= 0 &&
+        currentIndex < items.length) {
       mediaItem.add(items[currentIndex]);
     }
   }
@@ -57,8 +60,12 @@ class EqualizerAudioHandler extends BaseAudioHandler with QueueHandler, SeekHand
         bufferedPosition: position,
         speed: 1,
         queueIndex: queueIndex,
-        repeatMode: repeat ? AudioServiceRepeatMode.one : AudioServiceRepeatMode.none,
-        shuffleMode: shuffle ? AudioServiceShuffleMode.all : AudioServiceShuffleMode.none,
+        repeatMode: repeat
+            ? AudioServiceRepeatMode.one
+            : AudioServiceRepeatMode.none,
+        shuffleMode: shuffle
+            ? AudioServiceShuffleMode.all
+            : AudioServiceShuffleMode.none,
       ),
     );
   }
