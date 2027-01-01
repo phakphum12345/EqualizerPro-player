@@ -28,7 +28,7 @@ class EqualizerPro extends StatelessWidget {
           fontFamily: 'Segoe UI',
           scaffoldBackgroundColor: const Color(0xFF080B11),
           colorScheme: const ColorScheme.dark(
-            primary: Color(0xFFC8FF3D),
+            primary: Color(0xFFB56CFF),
             secondary: Color(0xFF5FE7FF),
             surface: Color(0xFF111720),
             error: Color(0xFFFF6B6B),
@@ -51,10 +51,10 @@ class EqualizerPro extends StatelessWidget {
             labelLarge: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
           ),
           sliderTheme: const SliderThemeData(
-            activeTrackColor: Color(0xFFC8FF3D),
+            activeTrackColor: Color(0xFFB56CFF),
             inactiveTrackColor: Color(0xFF2B333F),
             thumbColor: Color(0xFFF7FFE2),
-            overlayColor: Color(0x22C8FF3D),
+            overlayColor: Color(0x22B56CFF),
             trackHeight: 3,
           ),
           tooltipTheme: TooltipThemeData(
