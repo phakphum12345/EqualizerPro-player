@@ -1623,7 +1623,7 @@ class AudioDiagnosticsPanel extends StatelessWidget {
           Text(
             isYoutube
                 ? 'YouTube is playing in the official embedded player. '
-                    'Its audio is not routed through local DSP.'
+                      'Its audio is not routed through local DSP.'
                 : controller.audioDiagnosticsMessage,
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.78),
