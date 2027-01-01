@@ -361,7 +361,7 @@ class _NavigationTile extends StatelessWidget {
               Text(
                 destination.label,
                 style: TextStyle(
-                  color: selected ? const Color(0xFF050510) : Colors.white54,
+                  color: selected ? Colors.white : const Color(0xFF8E8EA8),
                   fontSize: 9.5,
                   fontWeight: FontWeight.w700,
                 ),
@@ -393,7 +393,7 @@ class _BrandMark extends StatelessWidget {
         ],
       ),
       child: const CustomPaint(
-        painter: SpectrumLogoPainter(color: Color(0xFF10150B)),
+        painter: SpectrumLogoPainter(color: Colors.white),
       ),
     );
   }
@@ -479,20 +479,12 @@ class _Destination {
 }
 
 const _destinations = [
-  _Destination('Studio', Icons.tune_outlined, Icons.tune_rounded),
+  _Destination('Home', Icons.home_outlined, Icons.home_rounded),
+  _Destination('Music', Icons.music_note_outlined, Icons.music_note_rounded),
   _Destination(
-    'Presets',
-    Icons.auto_awesome_outlined,
-    Icons.auto_awesome_rounded,
+    'Video',
+    Icons.play_circle_outline_rounded,
+    Icons.play_circle_rounded,
   ),
-  _Destination(
-    'Library',
-    Icons.library_music_outlined,
-    Icons.library_music_rounded,
-  ),
-  _Destination(
-    'YouTube',
-    Icons.smart_display_outlined,
-    Icons.smart_display_rounded,
-  ),
+  _Destination('EQ', Icons.tune_outlined, Icons.tune_rounded),
 ];
