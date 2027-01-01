@@ -150,7 +150,7 @@ class _YoutubePageState extends State<YoutubePage> {
       await studio.togglePlayback();
     }
     if (!mounted) return;
-    context.read<YoutubePlaybackController>().playVideo(
+    await context.read<YoutubePlaybackController>().playVideo(
       videoId: videoId,
       title: title,
       channelTitle: channelTitle,
