@@ -930,3 +930,5 @@ class StudioController extends ChangeNotifier {
     super.dispose();
   }
 }
+
+// Temporary formatting probe.
