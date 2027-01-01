@@ -519,10 +519,13 @@ class StudioController extends ChangeNotifier {
                   .whereType<Map<String, dynamic>>()
                   .where((item) {
                     final gains = item['gains'];
+                    final preamp = item['preampDb'];
                     return item['name'] is String &&
                         gains is List &&
                         gains.length == bands.length &&
-                        gains.every((gain) => gain is num);
+                        gains.every((gain) => gain is num) &&
+                        (preamp == null ||
+                            (preamp is num && preamp.toDouble().isFinite));
                   })
                   .map(
                     (item) => EqualizerPreset(
@@ -639,7 +642,7 @@ class StudioController extends ChangeNotifier {
     await preferences.setDouble('effect.spatial', spatialAudio);
     await preferences.setDouble('effect.width', stereoWidth);
     await preferences.setDouble('effect.output', outputGain);
-    await preferences.setDouble('effect.preamp', preampDb);
+    await preferences.setDouble('effect.preamp', _globalFallbackPreampDb);
     await preferences.setBool('effect.normalize', normalize);
     await preferences.setBool('effect.warm', warmSaturation);
     await preferences.setBool('eq.enabled', equalizerEnabled);
