@@ -94,128 +94,128 @@ class PlayerPanel extends StatelessWidget {
                 ? const _DropOverlay(key: ValueKey('drop'))
                 : youtube.hasVideo
                     ? _YoutubeNowPlaying(
-                    key: const ValueKey('youtube'),
-                    compact: compact,
-                  )
+                        key: const ValueKey('youtube'),
+                        compact: compact,
+                      )
                     : Column(
-                    key: const ValueKey('player'),
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
+                        key: const ValueKey('player'),
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const _SectionEyebrow(label: 'NOW PLAYING'),
-                          const Spacer(),
-                          IconButton(
-                            tooltip: controller.favorite
-                                ? 'Remove from favorites'
-                                : 'Add to favorites',
-                            onPressed: controller.toggleFavorite,
-                            icon: Icon(
-                              controller.favorite
-                                  ? Icons.favorite_rounded
-                                  : Icons.favorite_border_rounded,
-                              color: controller.favorite
-                                  ? const Color(0xFFFF7F91)
-                                  : Colors.white54,
+                          Row(
+                            children: [
+                              const _SectionEyebrow(label: 'NOW PLAYING'),
+                              const Spacer(),
+                              IconButton(
+                                tooltip: controller.favorite
+                                    ? 'Remove from favorites'
+                                    : 'Add to favorites',
+                                onPressed: controller.toggleFavorite,
+                                icon: Icon(
+                                  controller.favorite
+                                      ? Icons.favorite_rounded
+                                      : Icons.favorite_border_rounded,
+                                  color: controller.favorite
+                                      ? const Color(0xFFFF7F91)
+                                      : Colors.white54,
+                                ),
+                              ),
+                              IconButton(
+                                tooltip: 'Add audio',
+                                onPressed: controller.pickAudioFiles,
+                                icon: const Icon(Icons.add_circle_outline_rounded),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: compact ? 12 : 18),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              _AlbumArtwork(active: track != null),
+                              const SizedBox(width: 18),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      track?.name ?? 'Drop a track to begin',
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .headlineSmall
+                                          ?.copyWith(fontSize: compact ? 19 : 24),
+                                    ),
+                                    const SizedBox(height: 7),
+                                    Text(
+                                      track == null
+                                          ? 'Your music stays private on this device'
+                                          : '${track.extension} • ${track.displaySize} • '
+                                                '${track.id != null ? 'Saved on this device' : 'Local session'}',
+                                      style: TextStyle(
+                                        color: Colors.white.withValues(alpha: 0.48),
+                                        fontSize: 12.5,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: compact ? 20 : 28),
+                          SizedBox(
+                            height: compact ? 72 : 92,
+                            width: double.infinity,
+                            child: CustomPaint(
+                              painter: WaveformPainter(
+                                progress: controller.progress,
+                                gains: controller.bands
+                                    .map((band) => band.gain)
+                                    .toList(),
+                                samples: controller.waveSamples,
+                                active: track != null,
+                              ),
                             ),
                           ),
-                          IconButton(
-                            tooltip: 'Add audio',
-                            onPressed: controller.pickAudioFiles,
-                            icon: const Icon(Icons.add_circle_outline_rounded),
+                          const SizedBox(height: 4),
+                          SliderTheme(
+                            data: SliderTheme.of(context).copyWith(
+                              thumbShape: const RoundSliderThumbShape(
+                                enabledThumbRadius: 5,
+                              ),
+                              overlayShape: const RoundSliderOverlayShape(
+                                overlayRadius: 13,
+                              ),
+                            ),
+                            child: Slider(
+                              value: controller.progress,
+                              onChanged: track == null ? null : controller.seek,
+                            ),
                           ),
-                        ],
-                      ),
-                      SizedBox(height: compact ? 12 : 18),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          _AlbumArtwork(active: track != null),
-                          const SizedBox(width: 18),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 2),
+                            child: Row(
                               children: [
                                 Text(
-                                  track?.name ?? 'Drop a track to begin',
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .headlineSmall
-                                      ?.copyWith(fontSize: compact ? 19 : 24),
+                                  formatDuration(controller.position),
+                                  style: const TextStyle(
+                                    color: Colors.white38,
+                                    fontSize: 11,
+                                  ),
                                 ),
-                                const SizedBox(height: 7),
+                                const Spacer(),
                                 Text(
-                                  track == null
-                                      ? 'Your music stays private on this device'
-                                      : '${track.extension} • ${track.displaySize} • '
-                                            '${track.id != null ? 'Saved on this device' : 'Local session'}',
-                                  style: TextStyle(
-                                    color: Colors.white.withValues(alpha: 0.48),
-                                    fontSize: 12.5,
+                                  formatDuration(controller.duration),
+                                  style: const TextStyle(
+                                    color: Colors.white38,
+                                    fontSize: 11,
                                   ),
                                 ),
                               ],
                             ),
                           ),
+                          SizedBox(height: compact ? 12 : 18),
+                          _PlaybackControls(compact: compact),
                         ],
-                      ),
-                      SizedBox(height: compact ? 20 : 28),
-                      SizedBox(
-                        height: compact ? 72 : 92,
-                        width: double.infinity,
-                        child: CustomPaint(
-                          painter: WaveformPainter(
-                            progress: controller.progress,
-                            gains: controller.bands
-                                .map((band) => band.gain)
-                                .toList(),
-                            samples: controller.waveSamples,
-                            active: track != null,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      SliderTheme(
-                        data: SliderTheme.of(context).copyWith(
-                          thumbShape: const RoundSliderThumbShape(
-                            enabledThumbRadius: 5,
-                          ),
-                          overlayShape: const RoundSliderOverlayShape(
-                            overlayRadius: 13,
-                          ),
-                        ),
-                        child: Slider(
-                          value: controller.progress,
-                          onChanged: track == null ? null : controller.seek,
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 2),
-                        child: Row(
-                          children: [
-                            Text(
-                              formatDuration(controller.position),
-                              style: const TextStyle(
-                                color: Colors.white38,
-                                fontSize: 11,
-                              ),
-                            ),
-                            const Spacer(),
-                            Text(
-                              formatDuration(controller.duration),
-                              style: const TextStyle(
-                                color: Colors.white38,
-                                fontSize: 11,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      SizedBox(height: compact ? 12 : 18),
-                      _PlaybackControls(compact: compact),
-                    ],
                   ),
           ),
         ),
