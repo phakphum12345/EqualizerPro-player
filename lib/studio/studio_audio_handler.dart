@@ -39,6 +39,8 @@ class EqualizerAudioHandler extends BaseAudioHandler with QueueHandler, SeekHand
     required bool playing,
     required Duration position,
     required int? queueIndex,
+    required bool repeat,
+    required bool shuffle,
   }) {
     playbackState.add(
       PlaybackState(
@@ -55,6 +57,8 @@ class EqualizerAudioHandler extends BaseAudioHandler with QueueHandler, SeekHand
         bufferedPosition: position,
         speed: 1,
         queueIndex: queueIndex,
+        repeatMode: repeat ? AudioServiceRepeatMode.one : AudioServiceRepeatMode.none,
+        shuffleMode: shuffle ? AudioServiceShuffleMode.all : AudioServiceShuffleMode.none,
       ),
     );
   }
