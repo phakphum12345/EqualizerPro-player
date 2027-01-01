@@ -118,6 +118,8 @@ class UnifiedPlaylistStore {
       return const [];
     } on TypeError {
       return const [];
+    } on ArgumentError {
+      return const [];
     }
   }
 
@@ -135,6 +137,35 @@ class UnifiedPlaylistStore {
     ));
     await _save(current);
     return current;
+  }
+
+  Future<List<UnifiedPlaylist>> rename(
+    String playlistId,
+    String name,
+  ) async {
+    final clean = name.trim();
+    if (clean.isEmpty) throw ArgumentError.value(name, 'name');
+    final current = load();
+    if (current.any(
+      (p) => p.id != playlistId && p.name.toLowerCase() == clean.toLowerCase(),
+    )) {
+      throw StateError('A playlist with this name already exists.');
+    }
+    final updated = current
+        .map((p) => p.id == playlistId ? p.copyWith(name: clean) : p)
+        .toList();
+    if (!current.any((p) => p.id == playlistId)) {
+      throw StateError('Playlist not found.');
+    }
+    await _save(updated);
+    return updated;
+  }
+
+  Future<List<UnifiedPlaylist>> delete(String playlistId) async {
+    final current = load();
+    final updated = current.where((p) => p.id != playlistId).toList();
+    await _save(updated);
+    return updated;
   }
 
   Future<List<UnifiedPlaylist>> addLocal(
