@@ -1,5 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
+
+typedef YoutubePlayerControllerFactory =
+    YoutubePlayerController Function(String videoId);
 
 /// Owns the single official embedded YouTube player used by Studio.
 ///
@@ -7,13 +12,27 @@ import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 /// expose the embedded player's audio samples to the local DSP engine.
 class YoutubePlaybackController extends ChangeNotifier
     with WidgetsBindingObserver {
+  YoutubePlaybackController({YoutubePlayerControllerFactory? playerFactory})
+    : _playerFactory = playerFactory ?? _createPlayer {
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  final YoutubePlayerControllerFactory _playerFactory;
   YoutubePlayerController? _playerController;
   String? videoId;
   String? title;
   String? channelTitle;
 
-  YoutubePlaybackController() {
-    WidgetsBinding.instance.addObserver(this);
+  static YoutubePlayerController _createPlayer(String videoId) {
+    return YoutubePlayerController.fromVideoId(
+      videoId: videoId,
+      autoPlay: true,
+      params: const YoutubePlayerParams(
+        showControls: true,
+        showFullscreenButton: true,
+        strictRelatedVideos: true,
+      ),
+    );
   }
 
   bool get hasVideo => _playerController != null;
@@ -25,26 +44,17 @@ class YoutubePlaybackController extends ChangeNotifier
     required String channelTitle,
   }) {
     final previous = _playerController;
-    _playerController = YoutubePlayerController.fromVideoId(
-      videoId: videoId,
-      autoPlay: true,
-      params: const YoutubePlayerParams(
-        showControls: true,
-        showFullscreenButton: true,
-        strictRelatedVideos: true,
-      ),
-    );
+    _playerController = _playerFactory(videoId);
     this.videoId = videoId;
     this.title = title;
     this.channelTitle = channelTitle;
-    if (previous != null) {
-      previous.close();
-    }
+    if (previous != null) unawaited(previous.close());
     notifyListeners();
   }
 
   void pauseForHiddenPage() {
-    _playerController?.pauseVideo();
+    final player = _playerController;
+    if (player != null) unawaited(player.pauseVideo());
   }
 
   void clear() {
@@ -53,7 +63,7 @@ class YoutubePlaybackController extends ChangeNotifier
     videoId = null;
     title = null;
     channelTitle = null;
-    previous?.close();
+    if (previous != null) unawaited(previous.close());
     notifyListeners();
   }
 
@@ -74,8 +84,9 @@ class YoutubePlaybackController extends ChangeNotifier
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _playerController?.close();
+    final player = _playerController;
     _playerController = null;
+    if (player != null) unawaited(player.close());
     super.dispose();
   }
 }
