@@ -69,10 +69,8 @@ void main() {
     test('surfaces quota errors as a typed exception', () async {
       final api = YoutubeMetadataApi(
         client: MockClient(
-          (_) async => http.Response(
-            jsonEncode({'error': 'quotaExceeded'}),
-            429,
-          ),
+          (_) async =>
+              http.Response(jsonEncode({'error': 'quotaExceeded'}), 429),
         ),
         baseUrl: 'https://api.example.test',
       );
