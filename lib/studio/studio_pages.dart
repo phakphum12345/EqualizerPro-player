@@ -39,6 +39,8 @@ class StudioPage extends StatelessWidget {
                       ],
                     ),
                   const SizedBox(height: 16),
+                  const AudioDiagnosticsPanel(),
+                  const SizedBox(height: 16),
                   const LibraryPanel(),
                   const SizedBox(height: 16),
                   const EqualizerPanel(),
@@ -1414,6 +1416,210 @@ class LibraryPanel extends StatelessWidget {
                 );
               },
             ),
+        ],
+      ),
+    );
+  }
+}
+
+
+class AudioDiagnosticsPanel extends StatelessWidget {
+  const AudioDiagnosticsPanel({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = context.watch<StudioController>();
+    final track = controller.currentTrack;
+    final live = controller.isLocalDspLive;
+    final dspReady = controller.dspFiltersReady;
+
+    return GlassPanel(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const _SectionEyebrow(label: 'AUDIO DIAGNOSTICS'),
+              const Spacer(),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 11,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: (live ? const Color(0xFF45D9F5) : const Color(0xFF8B93A2))
+                      .withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: (live
+                            ? const Color(0xFF45D9F5)
+                            : const Color(0xFF8B93A2))
+                        .withValues(alpha: 0.32),
+                  ),
+                ),
+                child: Text(
+                  live ? 'DSP LIVE' : dspReady ? 'DSP READY' : 'DSP IDLE',
+                  style: TextStyle(
+                    color: live
+                        ? const Color(0xFF45D9F5)
+                        : const Color(0xFFB6BDCA),
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Text(
+            controller.audioDiagnosticsMessage,
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.78),
+              fontSize: 13,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              _DiagnosticStageCard(
+                icon: Icons.library_music_rounded,
+                title: 'SOURCE',
+                status: track == null ? 'No local source' : 'Local audio',
+                detail: track?.name ?? 'Import a track to begin',
+                active: track != null,
+              ),
+              _DiagnosticStageCard(
+                icon: Icons.graphic_eq_rounded,
+                title: 'DECODER / PCM',
+                status: controller.hasDecodedLocalAudio
+                    ? 'Audio voice ready'
+                    : 'Waiting for decoder',
+                detail: controller.hasDecodedLocalAudio
+                    ? 'SoLoud-managed PCM format'
+                    : 'No active decoded voice',
+                active: controller.hasDecodedLocalAudio,
+              ),
+              _DiagnosticStageCard(
+                icon: Icons.tune_rounded,
+                title: 'DSP',
+                status: dspReady
+                    ? controller.equalizerEnabled
+                        ? 'EQ enabled'
+                        : 'EQ bypassed'
+                    : 'DSP unavailable',
+                detail: dspReady
+                    ? 'SoLoud filter chain configured'
+                    : 'Engine or filters not ready',
+                active: dspReady,
+              ),
+              _DiagnosticStageCard(
+                icon: Icons.speaker_rounded,
+                title: 'OUTPUT',
+                status: controller.isLocalOutputActive
+                    ? 'Playing'
+                    : track == null
+                        ? 'No output'
+                        : 'Paused / stopped',
+                detail: controller.isLocalOutputActive
+                    ? 'Active local audio voice'
+                    : 'Output is not currently playing',
+                active: controller.isLocalOutputActive,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'YouTube embedded playback is separate and is not processed by this local DSP route.',
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.42),
+              fontSize: 11,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DiagnosticStageCard extends StatelessWidget {
+  const _DiagnosticStageCard({
+    required this.icon,
+    required this.title,
+    required this.status,
+    required this.detail,
+    required this.active,
+  });
+
+  final IconData icon;
+  final String title;
+  final String status;
+  final String detail;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = active
+        ? const Color(0xFF45D9F5)
+        : const Color(0xFF8B93A2);
+    return Container(
+      width: 190,
+      padding: const EdgeInsets.all(13),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0D131C),
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: accent.withValues(alpha: 0.22)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 16, color: accent),
+              const SizedBox(width: 7),
+              Text(
+                title,
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.5),
+                  fontSize: 9,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.6,
+                ),
+              ),
+              const Spacer(),
+              Icon(
+                active ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
+                size: 13,
+                color: accent,
+              ),
+            ],
+          ),
+          const SizedBox(height: 11),
+          Text(
+            status,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            detail,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.45),
+              fontSize: 10,
+              height: 1.35,
+            ),
+          ),
         ],
       ),
     );
