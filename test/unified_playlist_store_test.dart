@@ -39,31 +39,32 @@ void main() {
   test(
     'stores local audio references and YouTube links in one ordered list',
     () async {
-    final track = await library.importBytes(
-      'sample.wav',
-      Uint8List.fromList([1, 2, 3, 4]),
-    );
-    var playlists = await store.create('Mixed');
-    final playlistId = playlists.single.id;
-
-    playlists = await store.addLocal(playlistId, track.id);
-    playlists = await store.addYoutube(
-      playlistId,
-      'https://youtu.be/dQw4w9WgXcQ',
-    );
-
-    final entries = playlists.single.entries;
-    expect(entries.map((e) => e.source).toList(), [
-      PlaylistSource.localAudio,
-      PlaylistSource.youtubeLink,
-    ]);
-    expect(entries.first.sourceId, track.id);
-    expect(entries.last.url, 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
-    expect(
-      preferences.getString(UnifiedPlaylistStore.storageKey),
-      contains('youtubeLink'),
-    );
-  });
+      final track = await library.importBytes(
+        'sample.wav',
+        Uint8List.fromList([1, 2, 3, 4]),
+      );
+      var playlists = await store.create('Mixed');
+      final playlistId = playlists.single.id;
+  
+      playlists = await store.addLocal(playlistId, track.id);
+      playlists = await store.addYoutube(
+        playlistId,
+        'https://youtu.be/dQw4w9WgXcQ',
+      );
+  
+      final entries = playlists.single.entries;
+      expect(entries.map((e) => e.source).toList(), [
+        PlaylistSource.localAudio,
+        PlaylistSource.youtubeLink,
+      ]);
+      expect(entries.first.sourceId, track.id);
+      expect(entries.last.url, 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+      expect(
+        preferences.getString(UnifiedPlaylistStore.storageKey),
+        contains('youtubeLink'),
+      );
+    },
+  );
 
   test('prevents duplicate entries and supports reorder/remove', () async {
     var playlists = await store.create('Queue');
