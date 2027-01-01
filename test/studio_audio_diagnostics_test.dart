@@ -1,10 +1,10 @@
-import 'package:equalizer_pro/studio/studio_controller.dart';
-import 'package:equalizer_pro/studio/studio_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:equalizer_pro/studio/studio_controller.dart';
+import 'package:equalizer_pro/studio/studio_pages.dart';
 
-// Keep diagnostics tied to the real local playback route.
+// Diagnostics widget must remain truthful without a decoded local voice.
 void main() {
   testWidgets(
     'diagnostics never reports DSP live without a local voice',
