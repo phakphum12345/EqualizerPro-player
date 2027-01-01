@@ -74,12 +74,11 @@ class UnifiedPlaylist {
   UnifiedPlaylist copyWith({
     String? name,
     List<UnifiedPlaylistEntry>? entries,
-  }) =>
-      UnifiedPlaylist(
-        id: id,
-        name: name ?? this.name,
-        entries: entries ?? this.entries,
-      );
+  }) => UnifiedPlaylist(
+    id: id,
+    name: name ?? this.name,
+    entries: entries ?? this.entries,
+  );
 
   factory UnifiedPlaylist.fromJson(Map<String, dynamic> json) =>
       UnifiedPlaylist(
