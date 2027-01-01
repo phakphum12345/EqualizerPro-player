@@ -1576,6 +1576,9 @@ class AudioDiagnosticsPanel extends StatelessWidget {
     } else if (controller.isLocalOutputActive) {
       outputStatus = 'Playing';
       outputDetail = 'Local audio · ${controller.audioOutputRouteLabel}';
+    } else if (controller.audioOutputRouteLabel == 'No output device') {
+      outputStatus = 'No output device';
+      outputDetail = 'Connect a speaker or headphones';
     } else if (track == null) {
       outputStatus = 'No output';
       outputDetail = 'Output is not currently playing';
