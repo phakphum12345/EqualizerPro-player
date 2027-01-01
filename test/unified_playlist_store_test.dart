@@ -84,7 +84,6 @@ void main() {
     expect(playlists.single.entries, hasLength(1));
   });
 
-
   test('rejects invalid YouTube URLs', () async {
     final playlists = await store.create('Invalid');
     await expectLater(
