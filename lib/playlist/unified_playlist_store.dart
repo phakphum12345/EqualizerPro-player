@@ -132,19 +132,18 @@ class UnifiedPlaylistStore {
     if (current.any((p) => p.name.toLowerCase() == clean.toLowerCase())) {
       throw StateError('A playlist with this name already exists.');
     }
-    current.add(UnifiedPlaylist(
-      id: 'unified-${DateTime.now().microsecondsSinceEpoch}',
-      name: clean,
-      entries: const [],
-    ));
+    current.add(
+      UnifiedPlaylist(
+        id: 'unified-${DateTime.now().microsecondsSinceEpoch}',
+        name: clean,
+        entries: const [],
+      ),
+    );
     await _save(current);
     return current;
   }
 
-  Future<List<UnifiedPlaylist>> rename(
-    String playlistId,
-    String name,
-  ) async {
+  Future<List<UnifiedPlaylist>> rename(String playlistId, String name) async {
     final clean = name.trim();
     if (clean.isEmpty) throw ArgumentError.value(name, 'name');
     final current = load();
@@ -174,9 +173,9 @@ class UnifiedPlaylistStore {
     String playlistId,
     String audioTrackId,
   ) async {
-    final track = _audioLibrary
-        .loadMetadata()
-        .where((t) => t.id == audioTrackId);
+    final track = _audioLibrary.loadMetadata().where(
+      (t) => t.id == audioTrackId,
+    );
     if (track.isEmpty) throw StateError('Local audio track no longer exists.');
     return _add(
       playlistId,
@@ -214,7 +213,8 @@ class UnifiedPlaylistStore {
     final current = load();
     final updated = current.map((playlist) {
       if (playlist.id != playlistId ||
-          playlist.entries.any((e) => e.id == entry.id)) return playlist;
+          playlist.entries.any((e) => e.id == entry.id))
+        return playlist;
       return playlist.copyWith(entries: [...playlist.entries, entry]);
     }).toList();
     if (!current.any((p) => p.id == playlistId)) {
@@ -234,9 +234,7 @@ class UnifiedPlaylistStore {
           (p) => p.id != playlistId
               ? p
               : p.copyWith(
-                  entries: p.entries
-                      .where((e) => e.id != entryId)
-                      .toList(),
+                  entries: p.entries.where((e) => e.id != entryId).toList(),
                 ),
         )
         .toList();
@@ -252,8 +250,11 @@ class UnifiedPlaylistStore {
     final current = load();
     final updated = current.map((p) {
       if (p.id != playlistId ||
-          oldIndex < 0 || oldIndex >= p.entries.length ||
-          newIndex < 0 || newIndex >= p.entries.length) return p;
+          oldIndex < 0 ||
+          oldIndex >= p.entries.length ||
+          newIndex < 0 ||
+          newIndex >= p.entries.length)
+        return p;
       final entries = p.entries.toList();
       final entry = entries.removeAt(oldIndex);
       entries.insert(newIndex, entry);
@@ -263,9 +264,8 @@ class UnifiedPlaylistStore {
     return updated;
   }
 
-  Future<void> _save(List<UnifiedPlaylist> playlists) =>
-      _preferences.setString(
-        storageKey,
-        jsonEncode(playlists.map((p) => p.toJson()).toList()),
-      );
+  Future<void> _save(List<UnifiedPlaylist> playlists) => _preferences.setString(
+    storageKey,
+    jsonEncode(playlists.map((p) => p.toJson()).toList()),
+  );
 }
