@@ -34,6 +34,7 @@ void main() {
       expect(restored['track-a']!.preampDb, 4.5);
       expect(restored['track-b']!.presetName, 'Vocal Focus');
       expect(restored['track-b']!.gains, List<double>.filled(10, -3));
+      expect(restored['track-b']!.preampDb, 0);
     });
 
     test('drops malformed profiles and clamps out-of-range gains', () async {
@@ -41,7 +42,7 @@ void main() {
       await preferences.setString(
         TrackEqProfileStore.storageKey,
         '{"bad":{"presetName":"Broken","gains":[1]},'
-        '"good":{"presetName":"Custom","gains":[20,0,0,0,0,0,0,0,0,0]}}',
+        '"good":{"presetName":"Custom","gains":[20,0,0,0,0,0,0,0,0,0],"preampDb":20}}',
       );
 
       final restored = TrackEqProfileStore(preferences).load(bandCount: 10);
