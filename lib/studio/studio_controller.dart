@@ -73,6 +73,7 @@ class StudioController extends ChangeNotifier {
   SystemAudioEqBridge? _systemAudioEqBridge;
   bool _disposed = false;
   int? _lastPublishedAudioServiceSecond;
+  String _audioOutputRouteLabel = 'System default route';
   Map<String, TrackEqProfile> _trackEqProfiles = {};
   Future<void> _trackProfileWriteQueue = Future<void>.value();
   List<double> _globalFallbackGains = _starterCurve;
@@ -192,6 +193,8 @@ class StudioController extends ChangeNotifier {
 
   bool get isLocalOutputActive => isPlaying && hasDecodedLocalAudio;
 
+  String get audioOutputRouteLabel => _audioOutputRouteLabel;
+
   bool get dspFiltersReady {
     if (!isEngineReady || !_engine.isInitialized) return false;
     try {
@@ -240,6 +243,9 @@ class StudioController extends ChangeNotifier {
       final session = await AudioSession.instance;
       await session.configure(const AudioSessionConfiguration.music());
       await session.setActive(true);
+      _updateAudioOutputRoute(
+        await session.getDevices(includeInputs: false),
+      );
       await _engine.init(
         automaticCleanup: true,
         bufferSize: 1024,
@@ -278,6 +284,19 @@ class StudioController extends ChangeNotifier {
       }),
     );
     _subscriptions.add(
+      session.devicesChangedEventStream.listen((_) async {
+        final devices = await session.getDevices(includeInputs: false);
+        _updateAudioOutputRoute(devices);
+        if (devices.isEmpty && isPlaying) {
+          final handle = _validHandle;
+          if (handle != null) _engine.setPause(handle, true);
+          isPlaying = false;
+          _publishAudioServiceState();
+        }
+        notifyListeners();
+      }),
+    );
+    _subscriptions.add(
       session.interruptionEventStream.listen((event) {
         if (!isEngineReady) return;
         if (event.begin) {
@@ -301,6 +320,17 @@ class StudioController extends ChangeNotifier {
         }
       }),
     );
+  }
+
+  void _updateAudioOutputRoute(Set<AudioDevice> devices) {
+    final outputs = devices
+        .where((device) => device.isOutput)
+        .map((device) => device.name)
+        .where((name) => name.trim().isNotEmpty)
+        .toList(growable: false);
+    _audioOutputRouteLabel = outputs.isEmpty
+        ? 'No output device'
+        : outputs.join(', ');
   }
 
   void _startMeter() {
