@@ -333,7 +333,8 @@ class _HomeWavePainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
     final path = Path();
     for (var x = 0.0; x <= size.width; x += 2) {
-      final y = size.height / 2 +
+      final y =
+          size.height / 2 +
           12 *
               (0.55 * math.sin(x / size.width * 18) +
                   0.3 * math.sin(x / size.width * 31));
