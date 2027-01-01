@@ -1432,6 +1432,9 @@ class AudioDiagnosticsPanel extends StatelessWidget {
     final track = controller.currentTrack;
     final live = controller.isLocalDspLive;
     final dspReady = controller.dspFiltersReady;
+    final statusColor = live
+        ? const Color(0xFF45D9F5)
+        : const Color(0xFF8B93A2);
 
     return GlassPanel(
       padding: const EdgeInsets.all(20),
@@ -1448,14 +1451,10 @@ class AudioDiagnosticsPanel extends StatelessWidget {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: (live ? const Color(0xFF45D9F5) : const Color(0xFF8B93A2))
-                      .withValues(alpha: 0.12),
+                  color: statusColor.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: (live
-                            ? const Color(0xFF45D9F5)
-                            : const Color(0xFF8B93A2))
-                        .withValues(alpha: 0.32),
+                    color: statusColor.withValues(alpha: 0.32),
                   ),
                 ),
                 child: Text(
@@ -1508,9 +1507,9 @@ class AudioDiagnosticsPanel extends StatelessWidget {
                 icon: Icons.tune_rounded,
                 title: 'DSP',
                 status: dspReady
-                    ? controller.equalizerEnabled
+                    ? (controller.equalizerEnabled
                         ? 'EQ enabled'
-                        : 'EQ bypassed'
+                        : 'EQ bypassed')
                     : 'DSP unavailable',
                 detail: dspReady
                     ? 'SoLoud filter chain configured'
@@ -1592,7 +1591,9 @@ class _DiagnosticStageCard extends StatelessWidget {
               ),
               const Spacer(),
               Icon(
-                active ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
+                active
+                    ? Icons.check_circle_rounded
+                    : Icons.radio_button_unchecked,
                 size: 13,
                 color: accent,
               ),
