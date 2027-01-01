@@ -71,12 +71,14 @@ class UnifiedPlaylist {
   final String name;
   final List<UnifiedPlaylistEntry> entries;
 
-  UnifiedPlaylist copyWith({String? name, List<UnifiedPlaylistEntry>? entries}) =>
-      UnifiedPlaylist(
-        id: id,
-        name: name ?? this.name,
-        entries: entries ?? this.entries,
-      );
+  UnifiedPlaylist copyWith({
+    String? name,
+    List<UnifiedPlaylistEntry>? entries,
+  }) => UnifiedPlaylist(
+    id: id,
+    name: name ?? this.name,
+    entries: entries ?? this.entries,
+  );
 
   factory UnifiedPlaylist.fromJson(Map<String, dynamic> json) =>
       UnifiedPlaylist(
@@ -172,14 +174,19 @@ class UnifiedPlaylistStore {
     String playlistId,
     String audioTrackId,
   ) async {
-    final track = _audioLibrary.loadMetadata().where((t) => t.id == audioTrackId);
+    final track = _audioLibrary
+        .loadMetadata()
+        .where((t) => t.id == audioTrackId);
     if (track.isEmpty) throw StateError('Local audio track no longer exists.');
-    return _add(playlistId, UnifiedPlaylistEntry(
-      id: 'local-$audioTrackId',
-      source: PlaylistSource.localAudio,
-      sourceId: audioTrackId,
-      label: track.first.name,
-    ));
+    return _add(
+      playlistId,
+      UnifiedPlaylistEntry(
+        id: 'local-$audioTrackId',
+        source: PlaylistSource.localAudio,
+        sourceId: audioTrackId,
+        label: track.first.name,
+      ),
+    );
   }
 
   Future<List<UnifiedPlaylist>> addYoutube(
@@ -188,13 +195,16 @@ class UnifiedPlaylistStore {
   ) async {
     final link = YoutubeLink.tryParse(rawUrl);
     if (link == null) throw const FormatException('Invalid YouTube URL.');
-    return _add(playlistId, UnifiedPlaylistEntry(
-      id: 'youtube-${link.videoId}',
-      source: PlaylistSource.youtubeLink,
-      sourceId: link.videoId,
-      label: 'YouTube · ${link.videoId}',
-      url: link.canonicalUrl,
-    ));
+    return _add(
+      playlistId,
+      UnifiedPlaylistEntry(
+        id: 'youtube-${link.videoId}',
+        source: PlaylistSource.youtubeLink,
+        sourceId: link.videoId,
+        label: 'YouTube · ${link.videoId}',
+        url: link.canonicalUrl,
+      ),
+    );
   }
 
   Future<List<UnifiedPlaylist>> _add(
@@ -216,9 +226,16 @@ class UnifiedPlaylistStore {
 
   Future<List<UnifiedPlaylist>> remove(String playlistId, String entryId) async {
     final current = load();
-    final updated = current.map((p) => p.id != playlistId
-        ? p
-        : p.copyWith(entries: p.entries.where((e) => e.id != entryId).toList()))
+    final updated = current
+        .map(
+          (p) => p.id != playlistId
+              ? p
+              : p.copyWith(
+                  entries: p.entries
+                      .where((e) => e.id != entryId)
+                      .toList(),
+                ),
+        )
         .toList();
     await _save(updated);
     return updated;
