@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
-// Diagnostics widget must remain truthful without a decoded local voice.
+// Diagnostics distinguish the selected source from the local DSP chain.
 void main() {
   testWidgets('no source never reports DSP live', (tester) async {
     final controller = StudioController(audioEnabled: false);
