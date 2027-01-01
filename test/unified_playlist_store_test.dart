@@ -94,10 +94,7 @@ void main() {
 
   test('restores persisted mixed playlists', () async {
     final playlists = await store.create('Persisted');
-    await store.addYoutube(
-      playlists.single.id,
-      'https://youtu.be/dQw4w9WgXcQ',
-    );
+    await store.addYoutube(playlists.single.id, 'https://youtu.be/dQw4w9WgXcQ');
 
     final restored = UnifiedPlaylistStore(preferences, library).load();
     expect(restored.single.entries.single.source, PlaylistSource.youtubeLink);
