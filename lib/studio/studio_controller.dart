@@ -111,6 +111,12 @@ class StudioController extends ChangeNotifier {
   double spatialAudio = 0.34;
   double stereoWidth = 0.68;
   double outputGain = 0.76;
+  double preampDb = 0;
+  double _globalFallbackPreampDb = 0;
+
+  double get effectiveOutputGain =>
+      DspParameterMapper.outputGain(outputGain) *
+      DspParameterMapper.equalizerLinearGain(preampDb);
   bool normalize = true;
   bool warmSaturation = false;
   Duration position = Duration.zero;
@@ -263,7 +269,7 @@ class StudioController extends ChangeNotifier {
         lowLatency: false,
       );
       _engine
-        ..setGlobalVolume(outputGain)
+        ..setGlobalVolume(effectiveOutputGain)
         ..setVisualizationEnabled(true)
         ..setFftSmoothing(0.72);
       _audioData = AudioData(GetSamplesKind.wave);
@@ -324,7 +330,7 @@ class StudioController extends ChangeNotifier {
         if (event.begin) {
           if (event.type == AudioInterruptionType.duck) {
             _engine.fadeGlobalVolume(
-              outputGain * 0.2,
+              effectiveOutputGain * 0.2,
               const Duration(milliseconds: 250),
             );
           } else {
@@ -336,7 +342,7 @@ class StudioController extends ChangeNotifier {
           }
         } else if (event.type == AudioInterruptionType.duck) {
           _engine.fadeGlobalVolume(
-            outputGain,
+            effectiveOutputGain,
             const Duration(milliseconds: 250),
           );
         }
@@ -495,6 +501,8 @@ class StudioController extends ChangeNotifier {
     spatialAudio = preferences.getDouble('effect.spatial') ?? spatialAudio;
     stereoWidth = preferences.getDouble('effect.width') ?? stereoWidth;
     outputGain = preferences.getDouble('effect.output') ?? outputGain;
+    preampDb = preferences.getDouble('effect.preamp') ?? preampDb;
+    _globalFallbackPreampDb = preampDb;
     normalize = preferences.getBool('effect.normalize') ?? normalize;
     warmSaturation = preferences.getBool('effect.warm') ?? warmSaturation;
     equalizerEnabled = preferences.getBool('eq.enabled') ?? equalizerEnabled;
@@ -511,10 +519,13 @@ class StudioController extends ChangeNotifier {
                   .whereType<Map<String, dynamic>>()
                   .where((item) {
                     final gains = item['gains'];
+                    final preamp = item['preampDb'];
                     return item['name'] is String &&
                         gains is List &&
                         gains.length == bands.length &&
-                        gains.every((gain) => gain is num);
+                        gains.every((gain) => gain is num) &&
+                        (preamp == null ||
+                            (preamp is num && preamp.toDouble().isFinite));
                   })
                   .map(
                     (item) => EqualizerPreset(
@@ -529,8 +540,9 @@ class StudioController extends ChangeNotifier {
                                 .toDouble(),
                           )
                           .toList(growable: false),
-                      accentValue: 0xFFC8FF3D,
+                      accentValue: 0xFF8B5CF6,
                       isCustom: true,
+                      preampDb: (item['preampDb'] as num?)?.toDouble() ?? 0,
                     ),
                   )
                   .where((preset) => preset.name.isNotEmpty),
@@ -550,6 +562,8 @@ class StudioController extends ChangeNotifier {
       for (var i = 0; i < bands.length; i++) bands[i].copyWith(gain: gains[i]),
     ];
     activePresetName = profile?.presetName ?? _globalFallbackPresetName;
+    preampDb = profile?.preampDb ?? _globalFallbackPreampDb;
+    _runDsp(() => _engine.setGlobalVolume(effectiveOutputGain));
   }
 
   void _persistActiveEqProfile() {
@@ -558,12 +572,14 @@ class StudioController extends ChangeNotifier {
     if (trackId == null) {
       _globalFallbackGains = List<double>.unmodifiable(gains);
       _globalFallbackPresetName = activePresetName;
+      _globalFallbackPreampDb = preampDb;
       unawaited(_persistSettings());
       return;
     }
     _trackEqProfiles[trackId] = TrackEqProfile(
       presetName: activePresetName,
       gains: List<double>.unmodifiable(gains),
+      preampDb: preampDb,
     );
     _queueTrackProfileSave();
   }
@@ -626,6 +642,7 @@ class StudioController extends ChangeNotifier {
     await preferences.setDouble('effect.spatial', spatialAudio);
     await preferences.setDouble('effect.width', stereoWidth);
     await preferences.setDouble('effect.output', outputGain);
+    await preferences.setDouble('effect.preamp', _globalFallbackPreampDb);
     await preferences.setBool('effect.normalize', normalize);
     await preferences.setBool('effect.warm', warmSaturation);
     await preferences.setBool('eq.enabled', equalizerEnabled);
@@ -634,7 +651,13 @@ class StudioController extends ChangeNotifier {
       'eq.custom_presets',
       jsonEncode(
         customPresets
-            .map((preset) => {'name': preset.name, 'gains': preset.gains})
+            .map(
+              (preset) => {
+                'name': preset.name,
+                'gains': preset.gains,
+                'preampDb': preset.preampDb,
+              },
+            )
             .toList(growable: false),
       ),
     );
@@ -984,6 +1007,18 @@ class StudioController extends ChangeNotifier {
     _persistActiveEqProfile();
   }
 
+  void updateBandGroup(List<int> indices, double value) {
+    final gain = value.clamp(-12.0, 12.0).toDouble();
+    for (final index in indices) {
+      if (index < 0 || index >= bands.length) continue;
+      bands[index] = bands[index].copyWith(gain: gain);
+    }
+    activePresetName = 'Custom mix';
+    _runDsp(_applyEqualizerBands);
+    notifyListeners();
+    _persistActiveEqProfile();
+  }
+
   void reorderBand(int oldIndex, int newIndex) {
     final band = bands.removeAt(oldIndex);
     bands.insert(newIndex, band);
@@ -996,8 +1031,12 @@ class StudioController extends ChangeNotifier {
       for (final band in bands)
         band.copyWith(gain: preset.gains[_bandIndex(band)]),
     ];
+    preampDb = preset.preampDb.clamp(-12, 12).toDouble();
     activePresetName = preset.name;
-    _runDsp(_applyEqualizerBands);
+    _runDsp(() {
+      _applyEqualizerBands();
+      _engine.setGlobalVolume(effectiveOutputGain);
+    });
     notifyListeners();
     _persistActiveEqProfile();
     _setMessage('${preset.name} preset is processing live audio.');
@@ -1030,8 +1069,9 @@ class StudioController extends ChangeNotifier {
         description: 'Your saved DSP profile',
         icon: Icons.tune_rounded,
         gains: _gainsInFrequencyOrder(),
-        accentValue: 0xFFC8FF3D,
+        accentValue: 0xFF8B5CF6,
         isCustom: true,
+        preampDb: preampDb,
       ),
     );
     activePresetName = cleanName;
@@ -1104,11 +1144,17 @@ class StudioController extends ChangeNotifier {
     unawaited(_persistSettings());
   }
 
+  void setPreampDb(double value) {
+    preampDb = value.clamp(-12.0, 12.0).toDouble();
+    _runDsp(() => _engine.setGlobalVolume(effectiveOutputGain));
+    notifyListeners();
+    _persistActiveEqProfile();
+    unawaited(_persistSettings());
+  }
+
   void setOutputGain(double value) {
     outputGain = value;
-    _runDsp(
-      () => _engine.setGlobalVolume(DspParameterMapper.outputGain(value)),
-    );
+    _runDsp(() => _engine.setGlobalVolume(effectiveOutputGain));
     notifyListeners();
     unawaited(_persistSettings());
   }

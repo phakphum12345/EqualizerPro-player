@@ -17,6 +17,7 @@ abstract final class AppColors {
   static const playlistGreen = Color(0xFF22C55E);
   static const inactive = Color(0xFF8E8EA8);
   static const border = Color(0x14FFFFFF);
+  static const track = Color(0xFF2A2A4A);
 
   static const brandGradient = LinearGradient(
     begin: Alignment.topLeft,

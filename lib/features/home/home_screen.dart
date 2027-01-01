@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../equalizer/five_band_equalizer_panel.dart';
+
 import '../../playlist/unified_playlist_panel.dart';
 import '../../studio/studio_controller.dart';
 import '../../studio/studio_pages.dart';
@@ -222,7 +224,11 @@ class EqualizerScreen extends StatelessWidget {
               SizedBox(height: 14),
               SizedBox(height: 360, child: PresetsPage()),
               SizedBox(height: 14),
-              EqualizerPanel(),
+              FiveBandEqualizerPanel(),
+              ExpansionTile(
+                title: Text('Advanced 10-band EQ'),
+                children: [EqualizerPanel()],
+              ),
               SizedBox(height: 14),
               AudioDiagnosticsPanel(),
             ],
