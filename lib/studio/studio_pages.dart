@@ -92,7 +92,7 @@ class PlayerPanel extends StatelessWidget {
             duration: const Duration(milliseconds: 280),
             child: controller.isDraggingFile
                 ? const _DropOverlay(key: ValueKey('drop'))
-                : youtube.hasVideo
+                : (youtube?.hasVideo ?? false)
                 ? _YoutubeNowPlaying(
                     key: const ValueKey('youtube'),
                     compact: compact,
@@ -1498,7 +1498,7 @@ class AudioDiagnosticsPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<StudioController>();
-    final youtube = context.watch<YoutubePlaybackController>();
+    final youtube = context.watch<YoutubePlaybackController?>();
     final track = controller.currentTrack;
     final isYoutube = youtube?.hasVideo ?? false;
     final live = !isYoutube && controller.isLocalDspLive;
