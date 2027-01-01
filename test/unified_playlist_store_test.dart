@@ -45,13 +45,13 @@ void main() {
       );
       var playlists = await store.create('Mixed');
       final playlistId = playlists.single.id;
-  
+
       playlists = await store.addLocal(playlistId, track.id);
       playlists = await store.addYoutube(
         playlistId,
         'https://youtu.be/dQw4w9WgXcQ',
       );
-  
+
       final entries = playlists.single.entries;
       expect(entries.map((e) => e.source).toList(), [
         PlaylistSource.localAudio,
