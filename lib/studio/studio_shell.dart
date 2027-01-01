@@ -9,6 +9,7 @@ import 'studio_controller.dart';
 import 'studio_pages.dart';
 import 'studio_painters.dart';
 import '../youtube/youtube_page.dart';
+import '../features/home/home_screen.dart';
 
 class StudioShell extends StatefulWidget {
   const StudioShell({super.key});
@@ -47,10 +48,10 @@ class _StudioShellState extends State<StudioShell> {
                         child: IndexedStack(
                           index: controller.selectedTab,
                           children: const [
-                            StudioPage(),
-                            PresetsPage(),
-                            LibraryPage(),
+                            HomeScreen(),
+                            MusicLibraryScreen(),
                             YoutubePage(),
+                            EqualizerScreen(),
                           ],
                         ),
                       ),
@@ -62,7 +63,13 @@ class _StudioShellState extends State<StudioShell> {
           ),
         ],
       ),
-      bottomNavigationBar: desktop ? null : const _MobileNavigation(),
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const MiniPlayer(),
+          if (!desktop) const _MobileNavigation(),
+        ],
+      ),
     );
   }
 
@@ -167,16 +174,16 @@ class _TopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = context.watch<StudioController>();
     final titles = [
-      'Sound studio',
-      'Sound profiles',
-      'Your library',
-      'YouTube connect',
+      'Home',
+      'Music Player',
+      'YouTube Video',
+      'Equalizer',
     ];
     final subtitles = [
+      'Play • Watch • Equalize',
+      '${controller.tracks.length} tracks in your music library.',
+      'Watch videos with the official embedded player.',
       'Shape every detail of your sound.',
-      'Start with a curve, then make it yours.',
-      '${controller.tracks.length} tracks in this session.',
-      'Open YouTube, copy a link, and play it here.',
     ];
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -339,7 +346,7 @@ class _NavigationTile extends StatelessWidget {
           duration: const Duration(milliseconds: 220),
           height: 62,
           decoration: BoxDecoration(
-            color: selected ? const Color(0xFF9B7BFF) : Colors.transparent,
+            color: selected ? const Color(0xFF8B5CF6) : Colors.transparent,
             borderRadius: BorderRadius.circular(17),
           ),
           child: Column(
@@ -347,7 +354,7 @@ class _NavigationTile extends StatelessWidget {
             children: [
               Icon(
                 selected ? destination.selectedIcon : destination.icon,
-                color: selected ? const Color(0xFF11170B) : Colors.white54,
+                color: selected ? Colors.white : const Color(0xFF8E8EA8),
                 size: 22,
               ),
               const SizedBox(height: 4),
@@ -379,7 +386,7 @@ class _BrandMark extends StatelessWidget {
       height: 46,
       padding: const EdgeInsets.all(11),
       decoration: BoxDecoration(
-        color: const Color(0xFF9B7BFF),
+        color: const Color(0xFF8B5CF6),
         borderRadius: BorderRadius.circular(15),
         boxShadow: const [
           BoxShadow(color: Color(0x339B7BFF), blurRadius: 22, spreadRadius: 1),
