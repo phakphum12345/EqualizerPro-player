@@ -113,10 +113,8 @@ class YoutubeMetadataApi {
                 (uri.host == 'localhost' || uri.host == '127.0.0.1')));
   }
 
-  Future<YoutubeMetadataPage> search(String query, {String? pageToken}) => _get(
-    '/v1/youtube/search',
-    {'q': query.trim(), 'pageToken': ?pageToken},
-  );
+  Future<YoutubeMetadataPage> search(String query, {String? pageToken}) =>
+      _get('/v1/youtube/search', {'q': query.trim(), 'pageToken': ?pageToken});
 
   Future<YoutubeMetadataPage> playlistItems(
     String playlistId, {
