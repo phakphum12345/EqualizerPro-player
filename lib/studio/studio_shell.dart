@@ -6,7 +6,6 @@ import '../features/github/presentation/pages/github_ai_writer_page.dart';
 import '../features/help/presentation/pages/help_page.dart';
 
 import 'studio_controller.dart';
-import 'studio_pages.dart';
 import 'studio_painters.dart';
 import '../youtube/youtube_page.dart';
 import '../features/home/home_screen.dart';
