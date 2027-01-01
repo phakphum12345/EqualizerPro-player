@@ -32,7 +32,9 @@ void main() {
     controller.dispose();
   });
 
-  test('groups five-band adjustments into real DSP bands and clamps preamp', () {
+  test(
+    'groups five-band adjustments into real DSP bands and clamps preamp',
+    () {
     final controller = StudioController(audioEnabled: false);
     controller.updateBandGroup([0, 1], 7);
     controller.setPreampDb(18);
