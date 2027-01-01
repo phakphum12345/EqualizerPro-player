@@ -42,9 +42,7 @@ void main() {
         '"good":{"presetName":"Custom","gains":[20,0,0,0,0,0,0,0,0,0]}}',
       );
 
-      final restored = TrackEqProfileStore(
-        preferences,
-      ).load(bandCount: 10);
+      final restored = TrackEqProfileStore(preferences).load(bandCount: 10);
 
       expect(restored.keys, ['good']);
       expect(restored['good']!.gains.first, 12);
@@ -52,14 +50,8 @@ void main() {
 
     test('returns an empty map for corrupt persisted JSON', () async {
       final preferences = await SharedPreferences.getInstance();
-      await preferences.setString(
-        TrackEqProfileStore.storageKey,
-        '{bad json',
-      );
-      expect(
-        TrackEqProfileStore(preferences).load(bandCount: 10),
-        isEmpty,
-      );
+      await preferences.setString(TrackEqProfileStore.storageKey, '{bad json');
+      expect(TrackEqProfileStore(preferences).load(bandCount: 10), isEmpty);
     });
   });
 }
