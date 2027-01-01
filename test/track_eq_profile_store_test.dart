@@ -48,19 +48,22 @@ void main() {
       expect(restored['good']!.gains.first, 12);
     });
 
-    test('saving a reduced profile map clears removed track profiles', () async {
-      final preferences = await SharedPreferences.getInstance();
-      final store = TrackEqProfileStore(preferences);
-      final profile = TrackEqProfile(
-        presetName: 'Deep Bass',
-        gains: List<double>.filled(10, 4),
-      );
-      await store.save({'track-a': profile, 'track-b': profile});
-      await store.save({'track-b': profile});
+    test(
+      'saving a reduced profile map clears removed track profiles',
+      () async {
+        final preferences = await SharedPreferences.getInstance();
+        final store = TrackEqProfileStore(preferences);
+        final profile = TrackEqProfile(
+          presetName: 'Deep Bass',
+          gains: List<double>.filled(10, 4),
+        );
+        await store.save({'track-a': profile, 'track-b': profile});
+        await store.save({'track-b': profile});
 
-      final restored = store.load(bandCount: 10);
-      expect(restored.keys, ['track-b']);
-    });
+        final restored = store.load(bandCount: 10);
+        expect(restored.keys, ['track-b']);
+      },
+    );
 
     test('returns an empty map for corrupt persisted JSON', () async {
       final preferences = await SharedPreferences.getInstance();
