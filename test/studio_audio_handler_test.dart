@@ -31,28 +31,28 @@ void main() {
     test(
       'publishes local track metadata and truthful playback state',
       () async {
-      final handler = EqualizerAudioHandler();
-      const item = MediaItem(
-        id: 'local-track-1',
-        title: 'Local song',
-        artist: 'Local audio',
-      );
+        final handler = EqualizerAudioHandler();
+        const item = MediaItem(
+          id: 'local-track-1',
+          title: 'Local song',
+          artist: 'Local audio',
+        );
 
-      handler.publishQueue([item], currentIndex: 0);
-      handler.publishPlaybackState(
-        playing: true,
-        position: const Duration(seconds: 12),
-        queueIndex: 0,
-        repeat: false,
-        shuffle: true,
-      );
+        handler.publishQueue([item], currentIndex: 0);
+        handler.publishPlaybackState(
+          playing: true,
+          position: const Duration(seconds: 12),
+          queueIndex: 0,
+          repeat: false,
+          shuffle: true,
+        );
 
-      expect(await handler.mediaItem.first, item);
-      final state = await handler.playbackState.first;
-      expect(state.playing, isTrue);
-      expect(state.updatePosition, const Duration(seconds: 12));
-      expect(state.shuffleMode, AudioServiceShuffleMode.all);
-      expect(state.repeatMode, AudioServiceRepeatMode.none);
+        expect(await handler.mediaItem.first, item);
+        final state = await handler.playbackState.first;
+        expect(state.playing, isTrue);
+        expect(state.updatePosition, const Duration(seconds: 12));
+        expect(state.shuffleMode, AudioServiceShuffleMode.all);
+        expect(state.repeatMode, AudioServiceRepeatMode.none);
         expect(state.queueIndex, 0);
       },
     );
