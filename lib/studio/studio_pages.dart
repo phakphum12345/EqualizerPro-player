@@ -1506,11 +1506,14 @@ class AudioDiagnosticsPanel extends StatelessWidget {
         !isYoutube &&
         controller.dspFiltersReady &&
         controller.hasDecodedLocalAudio;
-    final statusColor = isYoutube
-        ? const Color(0xFFB38BFF)
-        : live
-        ? const Color(0xFF45D9F5)
-        : const Color(0xFF8B93A2);
+    final Color statusColor;
+    if (isYoutube) {
+      statusColor = const Color(0xFFB38BFF);
+    } else if (live) {
+      statusColor = const Color(0xFF45D9F5);
+    } else {
+      statusColor = const Color(0xFF8B93A2);
+    }
 
     final String liveStatus;
     if (isYoutube) {
@@ -1556,11 +1559,14 @@ class AudioDiagnosticsPanel extends StatelessWidget {
     } else {
       eqStatus = 'EQ bypassed';
     }
-    final String dspDetail = isYoutube
-        ? 'DSP is not applied to YouTube'
-        : dspReady
-        ? 'SoLoud filter chain configured'
-        : 'Engine or filters not ready';
+    final String dspDetail;
+    if (isYoutube) {
+      dspDetail = 'DSP is not applied to YouTube';
+    } else if (dspReady) {
+      dspDetail = 'SoLoud filter chain configured';
+    } else {
+      dspDetail = 'Engine or filters not ready';
+    }
 
     final String outputStatus;
     final String outputDetail;
