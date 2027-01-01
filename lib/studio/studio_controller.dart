@@ -821,16 +821,16 @@ class StudioController extends ChangeNotifier {
     final handler = audioHandler;
     if (handler == null) return;
     handler.publishQueue(
-      tracks
-          .map(
-            (track) => MediaItem(
-              id: track.id ?? 'local-session:${track.name}',
-              title: track.name,
-              artist: 'Local audio',
-              extras: {'source': 'local', 'extension': track.extension},
-            ),
-          )
-          .toList(growable: false),
+      tracks.asMap().entries.map((entry) {
+        final track = entry.value;
+        return MediaItem(
+          id: track.id ?? 'local-session:${track.name}',
+          title: track.name,
+          artist: 'Local audio',
+          duration: entry.key == currentTrackIndex ? duration : null,
+          extras: {'source': 'local', 'extension': track.extension},
+        );
+      }).toList(growable: false),
       currentIndex: currentTrackIndex,
     );
   }
@@ -839,6 +839,7 @@ class StudioController extends ChangeNotifier {
     audioHandler?.publishPlaybackState(
       playing: isPlaying,
       position: position,
+      duration: duration,
       queueIndex: currentTrackIndex,
       repeat: repeat,
       shuffle: shuffle,
