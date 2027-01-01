@@ -5,9 +5,11 @@ import 'package:equalizer_pro/youtube/youtube_playback_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   testWidgets('shows five real EQ bands and a preamp control', (tester) async {
+    SharedPreferences.setMockInitialValues({});
     final controller = StudioController(audioEnabled: false);
     await tester.pumpWidget(
       MultiProvider(
@@ -35,17 +37,22 @@ void main() {
 
   test(
     'groups five-band adjustments into real DSP bands and clamps preamp',
-    () {
-    final controller = StudioController(audioEnabled: false);
-    controller.updateBandGroup([0, 1], 7);
-    controller.setPreampDb(18);
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final controller = StudioController(audioEnabled: false);
+      final untouchedBandGain = controller.bands[2].gain;
 
-    expect(controller.bands[0].gain, 7);
-    expect(controller.bands[1].gain, 7);
-    expect(controller.bands[2].gain, 0);
-    expect(controller.preampDb, 12);
+      controller.updateBandGroup([0, 1], 7);
+      controller.setPreampDb(18);
 
-    controller.dispose();
-  });
+      expect(controller.bands[0].gain, 7);
+      expect(controller.bands[1].gain, 7);
+      expect(controller.bands[2].gain, untouchedBandGain);
+      expect(controller.preampDb, 12);
+
+      await Future<void>.delayed(Duration.zero);
+      controller.dispose();
+    },
+  );
 }
 // dart format on
