@@ -209,6 +209,7 @@ class _UnifiedPlaylistPanelState extends State<UnifiedPlaylistPanel> {
     }
   }
 
+  // dart format off
   Widget _buildFilterChip(String label, _PlaylistFilter filter) {
     final selected = _filter == filter;
     return FilterChip(
@@ -467,4 +468,5 @@ class _UnifiedPlaylistPanelState extends State<UnifiedPlaylistPanel> {
       ),
     );
   }
+  // dart format on
 }
