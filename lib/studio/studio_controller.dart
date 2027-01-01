@@ -205,8 +205,7 @@ class StudioController extends ChangeNotifier {
     }
   }
 
-  bool get isLocalDspLive =>
-      isLocalOutputActive && dspFiltersReady;
+  bool get isLocalDspLive => isLocalOutputActive && dspFiltersReady;
 
   String get audioDiagnosticsMessage {
     if (currentTrack == null) {
