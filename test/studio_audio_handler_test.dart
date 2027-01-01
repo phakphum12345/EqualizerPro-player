@@ -43,12 +43,14 @@ void main() {
           id: 'local-track-1',
           title: 'Local song',
           artist: 'Local audio',
+          duration: Duration(minutes: 3),
         );
 
         handler.publishQueue([item], currentIndex: 0);
         handler.publishPlaybackState(
           playing: true,
           position: const Duration(seconds: 12),
+          duration: const Duration(minutes: 3),
           queueIndex: 0,
           repeat: false,
           shuffle: true,
