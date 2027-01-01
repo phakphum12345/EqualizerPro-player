@@ -9,6 +9,7 @@ import '../../studio/studio_pages.dart';
 import '../../studio/studio_models.dart';
 import '../../studio/studio_painters.dart';
 
+// Responsive landing hub for the four primary destinations.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
