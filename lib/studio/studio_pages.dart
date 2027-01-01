@@ -1436,16 +1436,30 @@ class AudioDiagnosticsPanel extends StatelessWidget {
     final statusColor = live
         ? const Color(0xFF45D9F5)
         : const Color(0xFF8B93A2);
-    final eqStatus = !dspReady
-        ? 'DSP unavailable'
-        : controller.equalizerEnabled
-        ? 'EQ enabled'
-        : 'EQ bypassed';
-    final outputStatus = controller.isLocalOutputActive
-        ? 'Playing'
-        : track == null
-        ? 'No output'
-        : 'Paused / stopped';
+    final String eqStatus;
+    if (!dspReady) {
+      eqStatus = 'DSP unavailable';
+    } else if (controller.equalizerEnabled) {
+      eqStatus = 'EQ enabled';
+    } else {
+      eqStatus = 'EQ bypassed';
+    }
+    final String outputStatus;
+    if (controller.isLocalOutputActive) {
+      outputStatus = 'Playing';
+    } else if (track == null) {
+      outputStatus = 'No output';
+    } else {
+      outputStatus = 'Paused / stopped';
+    }
+    final String liveStatus;
+    if (live) {
+      liveStatus = 'DSP LIVE';
+    } else if (dspReady) {
+      liveStatus = 'DSP READY';
+    } else {
+      liveStatus = 'DSP IDLE';
+    }
     final outputDetail = controller.isLocalOutputActive
         ? 'Active local audio voice'
         : 'Output is not currently playing';
@@ -1472,11 +1486,7 @@ class AudioDiagnosticsPanel extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  live
-                      ? 'DSP LIVE'
-                      : dspReady
-                      ? 'DSP READY'
-                      : 'DSP IDLE',
+                  liveStatus,
                   style: TextStyle(
                     color: live
                         ? const Color(0xFF45D9F5)
