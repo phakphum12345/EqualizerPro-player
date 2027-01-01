@@ -187,10 +187,7 @@ class _ReadOnlyEqBand extends StatelessWidget {
         ),
         Text(
           label,
-          style: const TextStyle(
-            color: Color(0xFFA1A1C0),
-            fontSize: 10,
-          ),
+          style: const TextStyle(color: Color(0xFFA1A1C0), fontSize: 10),
         ),
       ],
     );
