@@ -182,12 +182,7 @@ class _ReadOnlyEqBand extends StatelessWidget {
           height: 86,
           child: RotatedBox(
             quarterTurns: 3,
-            child: Slider(
-              value: 0,
-              min: -12,
-              max: 12,
-              onChanged: null,
-            ),
+            child: Slider(value: 0, min: -12, max: 12, onChanged: null),
           ),
         ),
         Text(
