@@ -224,7 +224,10 @@ class UnifiedPlaylistStore {
     return updated;
   }
 
-  Future<List<UnifiedPlaylist>> remove(String playlistId, String entryId) async {
+  Future<List<UnifiedPlaylist>> remove(
+    String playlistId,
+    String entryId,
+  ) async {
     final current = load();
     final updated = current
         .map(
