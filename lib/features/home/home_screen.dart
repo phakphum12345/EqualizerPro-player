@@ -31,10 +31,18 @@ class HomeScreen extends StatelessWidget {
                   gradient: const LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [Color(0xFF7C3AED), Color(0xFFEC4899), Color(0xFF2563EB)],
+                    colors: [
+                      Color(0xFF7C3AED),
+                      Color(0xFFEC4899),
+                      Color(0xFF2563EB),
+                    ],
                   ),
                   boxShadow: const [
-                    BoxShadow(color: Color(0x557C3AED), blurRadius: 34, spreadRadius: 2),
+                    BoxShadow(
+                      color: Color(0x557C3AED),
+                      blurRadius: 34,
+                      spreadRadius: 2,
+                    ),
                   ],
                 ),
                 padding: const EdgeInsets.all(22),
@@ -146,9 +154,21 @@ class _HomeMenuCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                     const SizedBox(height: 3),
-                    Text(subtitle, style: const TextStyle(fontSize: 13, color: Color(0xFFA1A1C0))),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Color(0xFFA1A1C0),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -239,7 +259,10 @@ class MiniPlayer extends StatelessWidget {
                     ),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.graphic_eq_rounded, color: Colors.white),
+                  child: const Icon(
+                    Icons.graphic_eq_rounded,
+                    color: Colors.white,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -247,17 +270,34 @@ class MiniPlayer extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(track.name, maxLines: 1, overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-                      const Text('Music Player • Local audio', style: TextStyle(color: Color(0xFFA1A1C0), fontSize: 11)),
+                      Text(
+                        track.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13,
+                        ),
+                      ),
+                      const Text(
+                        'Music Player • Local audio',
+                        style: TextStyle(
+                          color: Color(0xFFA1A1C0),
+                          fontSize: 11,
+                        ),
+                      ),
                     ],
                   ),
                 ),
                 IconButton(
                   tooltip: controller.isPlaying ? 'Pause' : 'Play',
                   onPressed: controller.togglePlayback,
-                  icon: Icon(controller.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                    color: const Color(0xFFB794F6)),
+                  icon: Icon(
+                    controller.isPlaying
+                        ? Icons.pause_rounded
+                        : Icons.play_arrow_rounded,
+                    color: const Color(0xFFB794F6),
+                  ),
                 ),
                 const SizedBox(width: 6),
               ],
@@ -274,7 +314,13 @@ class _HomeWavePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
       ..shader = const LinearGradient(
-        colors: [Color(0x007C3AED), Color(0xFF7C3AED), Color(0xFFEC4899), Color(0xFF2563EB), Color(0x002563EB)],
+        colors: [
+          Color(0x007C3AED),
+          Color(0xFF7C3AED),
+          Color(0xFFEC4899),
+          Color(0xFF2563EB),
+          Color(0x002563EB),
+        ],
       ).createShader(Offset.zero & size)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.2
@@ -282,7 +328,9 @@ class _HomeWavePainter extends CustomPainter {
     final path = Path();
     for (var x = 0.0; x <= size.width; x += 2) {
       final y = size.height / 2 +
-          12 * (0.55 * math.sin(x / size.width * 18) + 0.3 * math.sin(x / size.width * 31));
+          12 *
+              (0.55 * math.sin(x / size.width * 18) +
+                  0.3 * math.sin(x / size.width * 31));
       if (x == 0) {
         path.moveTo(x, y);
       } else {
