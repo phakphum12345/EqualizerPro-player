@@ -48,8 +48,7 @@ class StudioController extends ChangeNotifier {
   bool _disposed = false;
 
   String systemAudioEqStatus = 'idle';
-  bool get isSystemAudioEqRunning =>
-      _systemAudioEqBridge?.isRunning ?? false;
+  bool get isSystemAudioEqRunning => _systemAudioEqBridge?.isRunning ?? false;
 
   SoLoud get _engine => _engineInstance ??= SoLoud.instance;
 
