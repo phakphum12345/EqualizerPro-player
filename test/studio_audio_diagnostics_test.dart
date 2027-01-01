@@ -1,8 +1,8 @@
+import 'package:equalizer_pro/studio/studio_controller.dart';
+import 'package:equalizer_pro/studio/studio_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:equalizer_pro/studio/studio_controller.dart';
-import 'package:equalizer_pro/studio/studio_pages.dart';
 
 // Diagnostics widget must remain truthful without a decoded local voice.
 void main() {
@@ -11,9 +11,7 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider<StudioController>.value(
         value: controller,
-        child: const MaterialApp(
-          home: Scaffold(body: AudioDiagnosticsPanel()),
-        ),
+        child: const MaterialApp(home: Scaffold(body: AudioDiagnosticsPanel())),
       ),
     );
 
