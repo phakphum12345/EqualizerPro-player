@@ -21,9 +21,7 @@ void main() {
             value: youtube,
           ),
         ],
-        child: const MaterialApp(
-          home: Scaffold(body: AudioDiagnosticsPanel()),
-        ),
+        child: const MaterialApp(home: Scaffold(body: AudioDiagnosticsPanel())),
       ),
     );
 
@@ -58,9 +56,7 @@ void main() {
             value: youtube,
           ),
         ],
-        child: const MaterialApp(
-          home: Scaffold(body: AudioDiagnosticsPanel()),
-        ),
+        child: const MaterialApp(home: Scaffold(body: AudioDiagnosticsPanel())),
       ),
     );
 
