@@ -437,6 +437,10 @@ class StudioController extends ChangeNotifier {
       presetName: activePresetName,
       gains: List<double>.unmodifiable(gains),
     );
+    _queueTrackProfileSave();
+  }
+
+  void _queueTrackProfileSave() {
     final snapshot = Map<String, TrackEqProfile>.unmodifiable(_trackEqProfiles);
     _trackProfileWriteQueue = _trackProfileWriteQueue.then((_) async {
       final preferences = await SharedPreferences.getInstance();
@@ -597,6 +601,9 @@ class StudioController extends ChangeNotifier {
     final track = tracks[index];
     if (track.id != null) {
       await (await _getLocalLibrary()).remove(track.id!);
+      if (_trackEqProfiles.remove(track.id) != null) {
+        _queueTrackProfileSave();
+      }
     }
     if (currentTrackIndex == index) {
       await _releaseCurrentSource();
