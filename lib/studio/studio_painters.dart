@@ -22,7 +22,7 @@ class AmbientBackgroundPainter extends CustomPainter {
       ..shader =
           RadialGradient(
             colors: [
-              const Color(0xFFC8FF3D).withValues(alpha: 0.09),
+              const Color(0xFF8B5CF6).withValues(alpha: 0.09),
               Colors.transparent,
             ],
           ).createShader(
@@ -78,8 +78,8 @@ class WaveformPainter extends CustomPainter {
         ..color = played
             ? const Color(0xFFC8FF3D)
             : active
-            ? const Color(0xFF4C5865)
-            : const Color(0xFF2B333F)
+            ? const Color(0xFF52618A)
+            : const Color(0xFF2A2A4A)
         ..strokeWidth = 2.1
         ..strokeCap = StrokeCap.round;
       canvas.drawLine(
