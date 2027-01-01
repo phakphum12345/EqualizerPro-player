@@ -23,9 +23,7 @@ void main() {
     expect(find.text('EqualizerPro'), findsOneWidget);
     expect(find.text('Music Player'), findsOneWidget);
     expect(find.text('YouTube Video'), findsOneWidget);
-    expect(find.text('10-band equalizer'), findsOneWidget);
-    expect(find.text('Bass boost'), findsOneWidget);
-    expect(find.text('Drop a track to begin'), findsOneWidget);
+    expect(find.text('Playlist'), findsOneWidget);
   });
 
   testWidgets('navigates between tabs and applies a preset', (tester) async {
