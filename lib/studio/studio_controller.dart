@@ -220,7 +220,7 @@ class StudioController extends ChangeNotifier {
       return isLoadingTrack
           ? 'The selected track is loading and being decoded.'
           : 'The decoded audio voice is not ready. '
-            'Try playing the track again.';
+                'Try playing the track again.';
     }
     if (!dspFiltersReady) {
       return 'One or more DSP filters are unavailable. Check the audio engine.';
@@ -823,16 +823,20 @@ class StudioController extends ChangeNotifier {
     final handler = audioHandler;
     if (handler == null) return;
     handler.publishQueue(
-      tracks.asMap().entries.map((entry) {
-        final track = entry.value;
-        return MediaItem(
-          id: track.id ?? 'local-session:${track.name}',
-          title: track.name,
-          artist: 'Local audio',
-          duration: entry.key == currentTrackIndex ? duration : null,
-          extras: {'source': 'local', 'extension': track.extension},
-        );
-      }).toList(growable: false),
+      tracks
+          .asMap()
+          .entries
+          .map((entry) {
+            final track = entry.value;
+            return MediaItem(
+              id: track.id ?? 'local-session:${track.name}',
+              title: track.name,
+              artist: 'Local audio',
+              duration: entry.key == currentTrackIndex ? duration : null,
+              extras: {'source': 'local', 'extension': track.extension},
+            );
+          })
+          .toList(growable: false),
       currentIndex: currentTrackIndex,
     );
   }
