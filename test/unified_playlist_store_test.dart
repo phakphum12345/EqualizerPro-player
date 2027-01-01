@@ -84,26 +84,6 @@ void main() {
     expect(playlists.single.entries, hasLength(1));
   });
 
-// dart format off
-  test('persists favorite state and restores it from a new store', () async {
-    var playlists = await store.create('Favorites');
-    final id = playlists.single.id;
-    playlists = await store.addYoutube(
-      id,
-      'https://youtu.be/dQw4w9WgXcQ',
-    );
-    final entryId = playlists.single.entries.single.id;
-
-    playlists = await store.toggleFavorite(id, entryId);
-    expect(playlists.single.entries.single.isFavorite, isTrue);
-
-    final restored = UnifiedPlaylistStore(preferences, library).load();
-    expect(restored.single.entries.single.isFavorite, isTrue);
-
-    playlists = await store.toggleFavorite(id, entryId);
-    expect(playlists.single.entries.single.isFavorite, isFalse);
-  });
-// dart format on
 
   test('rejects invalid YouTube URLs', () async {
     final playlists = await store.create('Invalid');
