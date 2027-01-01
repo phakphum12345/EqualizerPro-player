@@ -52,7 +52,10 @@ void main() {
 
     test('returns an empty map for corrupt persisted JSON', () async {
       final preferences = await SharedPreferences.getInstance();
-      await preferences.setString(TrackEqProfileStore.storageKey, '{bad json');
+      await preferences.setString(
+        TrackEqProfileStore.storageKey,
+        '{bad json',
+      );
       expect(
         TrackEqProfileStore(preferences).load(bandCount: 10),
         isEmpty,
