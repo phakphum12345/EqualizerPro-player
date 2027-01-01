@@ -3,12 +3,21 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class TrackEqProfile {
-  const TrackEqProfile({required this.presetName, required this.gains});
+  const TrackEqProfile({
+    required this.presetName,
+    required this.gains,
+    this.preampDb = 0,
+  });
 
   final String presetName;
   final List<double> gains;
+  final double preampDb;
 
-  Map<String, Object?> toJson() => {'presetName': presetName, 'gains': gains};
+  Map<String, Object?> toJson() => {
+    'presetName': presetName,
+    'gains': gains,
+    'preampDb': preampDb,
+  };
 
   static TrackEqProfile? fromJson(Object? value, {required int bandCount}) {
     if (value is! Map<String, dynamic>) return null;
@@ -21,8 +30,13 @@ class TrackEqProfile {
         !rawGains.every((gain) => gain is num && gain.toDouble().isFinite)) {
       return null;
     }
+    final rawPreamp = value['preampDb'];
+    final preampDb = rawPreamp is num && rawPreamp.toDouble().isFinite
+        ? rawPreamp.toDouble().clamp(-12, 12).toDouble()
+        : 0.0;
     return TrackEqProfile(
       presetName: name,
+      preampDb: preampDb,
       gains: rawGains
           .map((gain) => (gain as num).toDouble().clamp(-12, 12).toDouble())
           .toList(growable: false),
