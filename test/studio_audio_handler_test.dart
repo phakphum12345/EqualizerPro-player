@@ -11,11 +11,18 @@ void main() {
       var nextCount = 0;
       Duration? sought;
 
-      handler
-        ..onPlay = () async => playCount++
-        ..onPause = () async => pauseCount++
-        ..onNext = () async => nextCount++
-        ..onSeek = (position) async => sought = position;
+      handler.onPlay = () async {
+        playCount++;
+      };
+      handler.onPause = () async {
+        pauseCount++;
+      };
+      handler.onNext = () async {
+        nextCount++;
+      };
+      handler.onSeek = (position) async {
+        sought = position;
+      };
 
       await handler.play();
       await handler.pause();
