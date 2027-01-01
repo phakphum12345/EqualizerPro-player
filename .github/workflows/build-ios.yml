@@ -64,9 +64,6 @@ jobs:
       - name: Install packages
         run: flutter pub get
 
-      - name: Temporary formatter diagnostic
-        run: dart format --output=show lib/playlist/unified_playlist_panel.dart
-
       - name: Check formatting
         run: dart format --output=none --set-exit-if-changed lib test
 
