@@ -85,6 +85,7 @@ void main() {
   });
 
 
+  // dart format off
   test('persists favorite state and restores it from a new store', () async {
     var playlists = await store.create('Favorites');
     final id = playlists.single.id;
@@ -103,6 +104,7 @@ void main() {
     playlists = await store.toggleFavorite(id, entryId);
     expect(playlists.single.entries.single.isFavorite, isFalse);
   });
+  // dart format on
 
   test('rejects invalid YouTube URLs', () async {
     final playlists = await store.create('Invalid');
