@@ -1575,7 +1575,7 @@ class AudioDiagnosticsPanel extends StatelessWidget {
       outputDetail = 'Official YouTube iframe';
     } else if (controller.isLocalOutputActive) {
       outputStatus = 'Playing';
-      outputDetail = 'Active local audio voice';
+      outputDetail = 'Local audio · ${controller.audioOutputRouteLabel}';
     } else if (track == null) {
       outputStatus = 'No output';
       outputDetail = 'Output is not currently playing';
