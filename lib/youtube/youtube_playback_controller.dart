@@ -38,17 +38,18 @@ class YoutubePlaybackController extends ChangeNotifier
   bool get hasVideo => _playerController != null;
   YoutubePlayerController? get playerController => _playerController;
 
-  void playVideo({
+  Future<void> playVideo({
     required String videoId,
     required String title,
     required String channelTitle,
   }) {
     final previous = _playerController;
+    _playerController = null;
+    if (previous != null) await previous.close();
     _playerController = _playerFactory(videoId);
     this.videoId = videoId;
     this.title = title;
     this.channelTitle = channelTitle;
-    if (previous != null) unawaited(previous.close());
     notifyListeners();
   }
 
