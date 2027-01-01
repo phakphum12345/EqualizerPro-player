@@ -42,7 +42,10 @@ void main() {
       expect(requestedUri.queryParameters['pageToken'], 'previous');
       expect(page.items.single.videoId, 'abcdefghijk');
       expect(page.items.single.title, 'Song title');
-      expect(page.items.single.thumbnailUrl, 'https://img.example.test/thumb.jpg');
+      expect(
+        page.items.single.thumbnailUrl,
+        'https://img.example.test/thumb.jpg',
+      );
       expect(page.nextPageToken, 'next-token');
     });
 
