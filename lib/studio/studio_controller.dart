@@ -356,9 +356,9 @@ class StudioController extends ChangeNotifier {
         preferences.getString('eq.global_preset') ??
         preferences.getString('eq.preset') ??
         _globalFallbackPresetName;
-    _trackEqProfiles = TrackEqProfileStore(preferences).load(
-      bandCount: bands.length,
-    );
+    _trackEqProfiles = TrackEqProfileStore(
+      preferences,
+    ).load(bandCount: bands.length);
     bands = [
       for (var i = 0; i < bands.length; i++)
         bands[i].copyWith(gain: _globalFallbackGains[i]),
@@ -419,8 +419,7 @@ class StudioController extends ChangeNotifier {
     final profile = track.id == null ? null : _trackEqProfiles[track.id!];
     final gains = profile?.gains ?? _globalFallbackGains;
     bands = [
-      for (var i = 0; i < bands.length; i++)
-        bands[i].copyWith(gain: gains[i]),
+      for (var i = 0; i < bands.length; i++) bands[i].copyWith(gain: gains[i]),
     ];
     activePresetName = profile?.presetName ?? _globalFallbackPresetName;
   }
@@ -438,9 +437,7 @@ class StudioController extends ChangeNotifier {
       presetName: activePresetName,
       gains: List<double>.unmodifiable(gains),
     );
-    final snapshot = Map<String, TrackEqProfile>.unmodifiable(
-      _trackEqProfiles,
-    );
+    final snapshot = Map<String, TrackEqProfile>.unmodifiable(_trackEqProfiles);
     _trackProfileWriteQueue = _trackProfileWriteQueue.then((_) async {
       final preferences = await SharedPreferences.getInstance();
       await TrackEqProfileStore(preferences).save(snapshot);
