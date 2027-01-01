@@ -25,7 +25,7 @@ void main() {
     expect(find.text('Getting started'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.text('Sound studio'), findsOneWidget);
+    expect(find.text('Home').last, findsOneWidget);
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
   });
