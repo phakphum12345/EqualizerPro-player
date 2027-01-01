@@ -218,6 +218,8 @@ class EqualizerScreen extends StatelessWidget {
             children: [
               EffectsPanel(),
               SizedBox(height: 14),
+              SizedBox(height: 360, child: PresetsPage()),
+              SizedBox(height: 14),
               EqualizerPanel(),
               SizedBox(height: 14),
               AudioDiagnosticsPanel(),
