@@ -1431,10 +1431,24 @@ class AudioDiagnosticsPanel extends StatelessWidget {
     final controller = context.watch<StudioController>();
     final track = controller.currentTrack;
     final live = controller.isLocalDspLive;
-    final dspReady = controller.dspFiltersReady;
+    final dspReady =
+        controller.dspFiltersReady && controller.hasDecodedLocalAudio;
     final statusColor = live
         ? const Color(0xFF45D9F5)
         : const Color(0xFF8B93A2);
+    final eqStatus = !dspReady
+        ? 'DSP unavailable'
+        : controller.equalizerEnabled
+        ? 'EQ enabled'
+        : 'EQ bypassed';
+    final outputStatus = controller.isLocalOutputActive
+        ? 'Playing'
+        : track == null
+        ? 'No output'
+        : 'Paused / stopped';
+    final outputDetail = controller.isLocalOutputActive
+        ? 'Active local audio voice'
+        : 'Output is not currently playing';
 
     return GlassPanel(
       padding: const EdgeInsets.all(20),
@@ -1458,7 +1472,11 @@ class AudioDiagnosticsPanel extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  live ? 'DSP LIVE' : dspReady ? 'DSP READY' : 'DSP IDLE',
+                  live
+                      ? 'DSP LIVE'
+                      : dspReady
+                      ? 'DSP READY'
+                      : 'DSP IDLE',
                   style: TextStyle(
                     color: live
                         ? const Color(0xFF45D9F5)
@@ -1506,11 +1524,7 @@ class AudioDiagnosticsPanel extends StatelessWidget {
               _DiagnosticStageCard(
                 icon: Icons.tune_rounded,
                 title: 'DSP',
-                status: dspReady
-                    ? (controller.equalizerEnabled
-                        ? 'EQ enabled'
-                        : 'EQ bypassed')
-                    : 'DSP unavailable',
+                status: eqStatus,
                 detail: dspReady
                     ? 'SoLoud filter chain configured'
                     : 'Engine or filters not ready',
@@ -1519,21 +1533,16 @@ class AudioDiagnosticsPanel extends StatelessWidget {
               _DiagnosticStageCard(
                 icon: Icons.speaker_rounded,
                 title: 'OUTPUT',
-                status: controller.isLocalOutputActive
-                    ? 'Playing'
-                    : track == null
-                        ? 'No output'
-                        : 'Paused / stopped',
-                detail: controller.isLocalOutputActive
-                    ? 'Active local audio voice'
-                    : 'Output is not currently playing',
+                status: outputStatus,
+                detail: outputDetail,
                 active: controller.isLocalOutputActive,
               ),
             ],
           ),
           const SizedBox(height: 12),
           Text(
-            'YouTube embedded playback is separate and is not processed by this local DSP route.',
+            'YouTube embedded playback is separate and is not '
+            'processed by this local DSP route.',
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.42),
               fontSize: 11,
@@ -1565,6 +1574,10 @@ class _DiagnosticStageCard extends StatelessWidget {
     final accent = active
         ? const Color(0xFF45D9F5)
         : const Color(0xFF8B93A2);
+    final statusIcon = active
+        ? Icons.check_circle_rounded
+        : Icons.radio_button_unchecked;
+
     return Container(
       width: 190,
       padding: const EdgeInsets.all(13),
@@ -1590,13 +1603,7 @@ class _DiagnosticStageCard extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              Icon(
-                active
-                    ? Icons.check_circle_rounded
-                    : Icons.radio_button_unchecked,
-                size: 13,
-                color: accent,
-              ),
+              Icon(statusIcon, size: 13, color: accent),
             ],
           ),
           const SizedBox(height: 11),
