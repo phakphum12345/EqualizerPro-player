@@ -84,7 +84,6 @@ void main() {
     expect(playlists.single.entries, hasLength(1));
   });
 
-
   // dart format off
   test('persists favorite state and restores it from a new store', () async {
     var playlists = await store.create('Favorites');
