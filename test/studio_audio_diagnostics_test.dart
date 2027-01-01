@@ -9,24 +9,25 @@ void main() {
   testWidgets(
     'diagnostics never reports DSP live without a local voice',
     (tester) async {
-    final controller = StudioController(audioEnabled: false);
-    await tester.pumpWidget(
-      ChangeNotifierProvider<StudioController>.value(
-        value: controller,
-        child: const MaterialApp(
-          home: Scaffold(body: AudioDiagnosticsPanel()),
+      final controller = StudioController(audioEnabled: false);
+      await tester.pumpWidget(
+        ChangeNotifierProvider<StudioController>.value(
+          value: controller,
+          child: const MaterialApp(
+            home: Scaffold(body: AudioDiagnosticsPanel()),
+          ),
         ),
-      ),
-    );
+      );
 
-    expect(find.text('DSP IDLE'), findsOneWidget);
-    expect(find.text('No local source'), findsOneWidget);
-    expect(find.text('Waiting for decoder'), findsOneWidget);
-    expect(
-      find.textContaining('YouTube embedded playback is separate'),
-      findsOneWidget,
-    );
+      expect(find.text('DSP IDLE'), findsOneWidget);
+      expect(find.text('No local source'), findsOneWidget);
+      expect(find.text('Waiting for decoder'), findsOneWidget);
+      expect(
+        find.textContaining('YouTube embedded playback is separate'),
+        findsOneWidget,
+      );
 
-    controller.dispose();
-  });
+      controller.dispose();
+    },
+  );
 }
