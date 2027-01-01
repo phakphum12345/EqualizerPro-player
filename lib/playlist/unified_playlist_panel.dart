@@ -238,7 +238,8 @@ class _UnifiedPlaylistPanelState extends State<UnifiedPlaylistPanel> {
         .where((track) => track.id != null && track.isAvailable)
         .toList(growable: false);
 
-    final visibleEntries = (playlist?.entries ?? const <UnifiedPlaylistEntry>[])
+    final visibleEntries =
+        (playlist?.entries ?? const <UnifiedPlaylistEntry>[])
         .where((entry) {
           return switch (_filter) {
             _PlaylistFilter.all => true,
