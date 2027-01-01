@@ -229,7 +229,8 @@ class StudioController extends ChangeNotifier {
       return 'One or more DSP filters are unavailable. Check the audio engine.';
     }
     if (_audioOutputRouteLabel == 'No output device') {
-      return 'No audio output device is available. Connect a speaker or headphones.';
+      return 'No audio output device is available. '
+          'Connect a speaker or headphones.';
     }
     if (!isPlaying) {
       return 'The local audio route is ready. '
