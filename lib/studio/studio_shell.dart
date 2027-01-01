@@ -173,12 +173,7 @@ class _TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<StudioController>();
-    final titles = [
-      'Home',
-      'Music Player',
-      'YouTube Video',
-      'Equalizer',
-    ];
+    final titles = ['Home', 'Music Player', 'YouTube Video', 'Equalizer'];
     final subtitles = [
       'Play • Watch • Equalize',
       '${controller.tracks.length} tracks in your music library.',
