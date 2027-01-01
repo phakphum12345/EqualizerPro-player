@@ -16,6 +16,7 @@ void main() {
         'track-a': TrackEqProfile(
           presetName: 'Deep Bass',
           gains: List<double>.filled(10, 5),
+          preampDb: 4.5,
         ),
         'track-b': TrackEqProfile(
           presetName: 'Vocal Focus',
@@ -30,6 +31,7 @@ void main() {
       expect(restored.keys, containsAll(['track-a', 'track-b']));
       expect(restored['track-a']!.presetName, 'Deep Bass');
       expect(restored['track-a']!.gains, List<double>.filled(10, 5));
+      expect(restored['track-a']!.preampDb, 4.5);
       expect(restored['track-b']!.presetName, 'Vocal Focus');
       expect(restored['track-b']!.gains, List<double>.filled(10, -3));
     });
@@ -46,6 +48,7 @@ void main() {
 
       expect(restored.keys, ['good']);
       expect(restored['good']!.gains.first, 12);
+      expect(restored['good']!.preampDb, 12);
     });
 
     test(
