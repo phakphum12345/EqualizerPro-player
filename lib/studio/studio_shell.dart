@@ -4,11 +4,12 @@ import 'package:provider/provider.dart';
 import '../features/ai/presentation/pages/ai_assistant_tab.dart';
 import '../features/github/presentation/pages/github_ai_writer_page.dart';
 import '../features/help/presentation/pages/help_page.dart';
+import '../features/home/home_screen.dart';
 
 import 'studio_controller.dart';
 import 'studio_painters.dart';
 import '../youtube/youtube_page.dart';
-import '../features/home/home_screen.dart';
+import '../youtube/youtube_playback_controller.dart';
 
 class StudioShell extends StatefulWidget {
   const StudioShell({super.key});
@@ -19,11 +20,14 @@ class StudioShell extends StatefulWidget {
 
 class _StudioShellState extends State<StudioShell> {
   String? _displayedMessage;
+  bool _youtubePausedForHiddenTab = false;
 
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<StudioController>();
+    final youtube = context.watch<YoutubePlaybackController>();
     _showPendingMessage(controller);
+    _syncYoutubePlayback(controller, youtube);
     final width = MediaQuery.sizeOf(context).width;
     final desktop = width >= 980;
 
@@ -67,6 +71,33 @@ class _StudioShellState extends State<StudioShell> {
         children: [const MiniPlayer(), if (!desktop) const _MobileNavigation()],
       ),
     );
+  }
+
+  void _syncYoutubePlayback(
+    StudioController controller,
+    YoutubePlaybackController youtube,
+  ) {
+    if (controller.isPlaying && youtube.hasVideo) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && controller.isPlaying && youtube.hasVideo) {
+          youtube.pauseForHiddenPage();
+          youtube.clear();
+        }
+      });
+      return;
+    }
+    if (controller.selectedTab == 2) {
+      _youtubePausedForHiddenTab = false;
+      return;
+    }
+    if (youtube.hasVideo && !_youtubePausedForHiddenTab) {
+      _youtubePausedForHiddenTab = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && controller.selectedTab != 0) {
+          youtube.pauseForHiddenPage();
+        }
+      });
+    }
   }
 
   void _showPendingMessage(StudioController controller) {
@@ -352,7 +383,7 @@ class _NavigationTile extends StatelessWidget {
               Text(
                 destination.label,
                 style: TextStyle(
-                  color: selected ? Colors.white : const Color(0xFF8E8EA8),
+                  color: selected ? const Color(0xFF050510) : Colors.white54,
                   fontSize: 9.5,
                   fontWeight: FontWeight.w700,
                 ),
@@ -384,7 +415,7 @@ class _BrandMark extends StatelessWidget {
         ],
       ),
       child: const CustomPaint(
-        painter: SpectrumLogoPainter(color: Colors.white),
+        painter: SpectrumLogoPainter(color: Color(0xFF10150B)),
       ),
     );
   }

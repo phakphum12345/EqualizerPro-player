@@ -22,7 +22,7 @@ class AmbientBackgroundPainter extends CustomPainter {
       ..shader =
           RadialGradient(
             colors: [
-              const Color(0xFF8B5CF6).withValues(alpha: 0.09),
+              const Color(0xFF8B5CF6).withValues(alpha: 0.11),
               Colors.transparent,
             ],
           ).createShader(

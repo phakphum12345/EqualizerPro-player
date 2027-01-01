@@ -1,13 +1,14 @@
+import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:audio_service/audio_service.dart';
+import 'package:provider/provider.dart';
 
 import 'studio/studio_audio_handler.dart';
-import 'package:provider/provider.dart';
 
 import 'studio/studio_controller.dart';
 import 'studio/studio_shell.dart';
 import 'app/theme/app_theme.dart';
+import 'youtube/youtube_playback_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -35,11 +36,16 @@ class EqualizerPro extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => StudioController(
-        audioEnabled: audioEnabled,
-        audioHandler: audioHandler,
-      )..initialize(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (_) => StudioController(
+            audioEnabled: audioEnabled,
+            audioHandler: audioHandler,
+          )..initialize(),
+        ),
+        ChangeNotifierProvider(create: (_) => YoutubePlaybackController()),
+      ],
       child: MaterialApp(
         title: 'Equalizer Pro',
         debugShowCheckedModeBanner: false,

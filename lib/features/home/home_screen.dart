@@ -8,6 +8,7 @@ import '../../studio/studio_controller.dart';
 import '../../studio/studio_pages.dart';
 import '../../studio/studio_models.dart';
 import '../../studio/studio_painters.dart';
+import '../../youtube/youtube_playback_controller.dart';
 
 // Responsive landing hub for the four primary destinations and quick actions.
 class HomeScreen extends StatelessWidget {
@@ -194,7 +195,7 @@ class MusicLibraryScreen extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 960),
           child: const Column(
             children: [
-              PlayerPanel(compact: true),
+              PlayerPanel(),
               SizedBox(height: 14),
               UnifiedPlaylistPanel(),
             ],
@@ -238,8 +239,11 @@ class MiniPlayer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<StudioController>();
+    final youtube = context.watch<YoutubePlaybackController?>();
     final AudioTrack? track = controller.currentTrack;
-    if (track == null) return const SizedBox.shrink();
+    if (track == null || (youtube?.hasVideo ?? false)) {
+      return const SizedBox.shrink();
+    }
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
       child: Material(
