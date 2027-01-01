@@ -174,6 +174,7 @@ class _YoutubePageState extends State<YoutubePage> {
           candidate.length <= 80 &&
           !RegExp(r'[^A-Za-z0-9_-]').hasMatch(candidate);
     }
+
     if (isValid(value)) return value;
     final normalized = value.contains('://') ? value : 'https://' + value;
     final uri = Uri.tryParse(normalized);
@@ -248,9 +249,7 @@ class _YoutubePageState extends State<YoutubePage> {
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            'Imported ' + added.toString() + ' new video links.',
-          ),
+          content: Text('Imported ' + added.toString() + ' new video links.'),
         ),
       );
     } catch (error) {
@@ -271,6 +270,7 @@ class _YoutubePageState extends State<YoutubePage> {
       }
     }
   }
+
   Future<void> _add() async {
     final link = YoutubeLink.tryParse(_linkController.text);
     final playlist = _selected;
@@ -557,9 +557,8 @@ class _YoutubePageState extends State<YoutubePage> {
                     subtitle: Text(video.channelTitle),
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
-                        builder: (_) => YoutubeVideoPlayerPage(
-                          videoId: video.videoId,
-                        ),
+                        builder: (_) =>
+                            YoutubeVideoPlayerPage(videoId: video.videoId),
                       ),
                     ),
                     trailing: IconButton(
@@ -642,8 +641,16 @@ class _YoutubePageState extends State<YoutubePage> {
           const SizedBox(height: 8),
           OutlinedButton.icon(
             onPressed: _loading || _importing ? null : _importPlaylist,
-            icon: _importing ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.playlist_add_check),
-            label: Text(_importing ? 'Importing playlist…' : 'Import YouTube playlist'),
+            icon: _importing
+                ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.playlist_add_check),
+            label: Text(
+              _importing ? 'Importing playlist…' : 'Import YouTube playlist',
+            ),
           ),
           if (_loading)
             const Center(child: CircularProgressIndicator())
@@ -712,8 +719,15 @@ class _YoutubePageState extends State<YoutubePage> {
                           child: ListTile(
                             contentPadding: EdgeInsets.zero,
                             leading: const Icon(Icons.drag_handle),
-                            title: Text(entry.title ?? 'YouTube · ${entry.videoId}', maxLines: 2, overflow: TextOverflow.ellipsis),
-                            subtitle: Text(entry.channelTitle ?? 'Official embedded playback · EQ not applied'),
+                            title: Text(
+                              entry.title ?? 'YouTube · ${entry.videoId}',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            subtitle: Text(
+                              entry.channelTitle ??
+                                  'Official embedded playback · EQ not applied',
+                            ),
                             onTap: _opening
                                 ? null
                                 : () {
