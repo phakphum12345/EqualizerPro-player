@@ -64,7 +64,7 @@ class PlayerPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<StudioController>();
-    final youtube = context.watch<YoutubePlaybackController>();
+    final youtube = context.watch<YoutubePlaybackController?>();
     final track = controller.currentTrack;
     return DropTarget(
       onDragEntered: (_) => controller.setDraggingFile(true),
@@ -1500,7 +1500,7 @@ class AudioDiagnosticsPanel extends StatelessWidget {
     final controller = context.watch<StudioController>();
     final youtube = context.watch<YoutubePlaybackController>();
     final track = controller.currentTrack;
-    final isYoutube = youtube.hasVideo;
+    final isYoutube = youtube?.hasVideo ?? false;
     final live = !isYoutube && controller.isLocalDspLive;
     final dspReady =
         !isYoutube &&
@@ -1530,7 +1530,7 @@ class AudioDiagnosticsPanel extends StatelessWidget {
     final String sourceDetail;
     if (isYoutube) {
       sourceStatus = 'YouTube embedded';
-      sourceDetail = youtube.title ?? 'Official YouTube player';
+      sourceDetail = youtube?.title ?? 'Official YouTube player';
     } else {
       sourceStatus = track == null ? 'No local source' : 'Local audio';
       sourceDetail = track?.name ?? 'Import a track to begin';
