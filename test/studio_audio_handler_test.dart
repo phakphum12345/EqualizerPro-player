@@ -51,6 +51,7 @@ void main() {
         final state = await handler.playbackState.first;
         expect(state.playing, isTrue);
         expect(state.updatePosition, const Duration(seconds: 12));
+        expect(state.bufferedPosition, const Duration(minutes: 3));
         expect(state.shuffleMode, AudioServiceShuffleMode.all);
         expect(state.repeatMode, AudioServiceRepeatMode.none);
         expect(state.queueIndex, 0);
