@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../equalizer/five_band_equalizer_panel.dart';
+
 import '../../playlist/unified_playlist_panel.dart';
 import '../../studio/studio_controller.dart';
 import '../../studio/studio_pages.dart';
