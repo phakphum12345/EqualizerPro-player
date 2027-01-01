@@ -102,7 +102,7 @@ class PlayerPanel extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
-                    children: [
+                        children: [
                           const _SectionEyebrow(label: 'NOW PLAYING'),
                           const Spacer(),
                           IconButton(
@@ -117,13 +117,13 @@ class PlayerPanel extends StatelessWidget {
                               color: controller.favorite
                                   ? const Color(0xFFFF7F91)
                                   : Colors.white54,
-                        ),
-                      ),
+                            ),
+                          ),
                           IconButton(
                             tooltip: 'Add audio',
                             onPressed: controller.pickAudioFiles,
                             icon: const Icon(Icons.add_circle_outline_rounded),
-                      ),
+                          ),
                         ],
                       ),
                       SizedBox(height: compact ? 12 : 18),
@@ -135,8 +135,8 @@ class PlayerPanel extends StatelessWidget {
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
+                              children: [
+                                Text(
                                   track?.name ?? 'Drop a track to begin',
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
@@ -144,9 +144,9 @@ class PlayerPanel extends StatelessWidget {
                                       .textTheme
                                       .headlineSmall
                                       ?.copyWith(fontSize: compact ? 19 : 24),
-                            ),
+                                ),
                                 const SizedBox(height: 7),
-                            Text(
+                                Text(
                                   track == null
                                       ? 'Your music stays private on this device'
                                       : '${track.extension} • ${track.displaySize} • '
@@ -154,12 +154,12 @@ class PlayerPanel extends StatelessWidget {
                                   style: TextStyle(
                                     color: Colors.white.withValues(alpha: 0.48),
                                     fontSize: 12.5,
-                              ),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                      ),
-                    ],
+                          ),
+                        ],
                       ),
                       SizedBox(height: compact ? 20 : 28),
                       SizedBox(
