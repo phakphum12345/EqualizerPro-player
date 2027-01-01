@@ -248,7 +248,13 @@ class StudioController extends ChangeNotifier {
       await session.configure(const AudioSessionConfiguration.music());
       await session.setActive(true);
       if (_supportsAudioDeviceEnumeration) {
-        _updateAudioOutputRoute(await session.getDevices(includeInputs: false));
+        try {
+          _updateAudioOutputRoute(
+            await session.getDevices(includeInputs: false),
+          );
+        } on Exception {
+          // Device discovery is optional; it must not block local DSP startup.
+        }
       }
       await _engine.init(
         automaticCleanup: true,
@@ -295,15 +301,20 @@ class StudioController extends ChangeNotifier {
     if (_supportsAudioDeviceEnumeration) {
       _subscriptions.add(
         session.devicesChangedEventStream.listen((_) async {
-          final devices = await session.getDevices(includeInputs: false);
-          _updateAudioOutputRoute(devices);
-          if (devices.isEmpty && isPlaying) {
-            final handle = _validHandle;
-            if (handle != null) _engine.setPause(handle, true);
-            isPlaying = false;
-            _publishAudioServiceState();
+          try {
+            final devices = await session.getDevices(includeInputs: false);
+            if (_disposed) return;
+            _updateAudioOutputRoute(devices);
+            if (devices.isEmpty && isPlaying) {
+              final handle = _validHandle;
+              if (handle != null) _engine.setPause(handle, true);
+              isPlaying = false;
+              _publishAudioServiceState();
+            }
+            notifyListeners();
+          } on Exception {
+            // Keep the last known route when the platform cannot enumerate it.
           }
-          notifyListeners();
         }),
       );
     }
