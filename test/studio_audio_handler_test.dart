@@ -60,12 +60,12 @@ void main() {
     test(
       'clears the active item and reports idle when queue is empty',
       () async {
-      final handler = EqualizerAudioHandler();
-      handler.clearCurrentItem();
+        final handler = EqualizerAudioHandler();
+        handler.clearCurrentItem();
 
-      expect(await handler.mediaItem.first, isNull);
-      final state = await handler.playbackState.first;
-      expect(state.playing, isFalse);
+        expect(await handler.mediaItem.first, isNull);
+        final state = await handler.playbackState.first;
+        expect(state.playing, isFalse);
         expect(state.processingState, AudioProcessingState.idle);
       },
     );
