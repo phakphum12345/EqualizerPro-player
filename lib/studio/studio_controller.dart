@@ -642,6 +642,7 @@ class StudioController extends ChangeNotifier {
     final bridge = _systemAudioEqBridge ??= SystemAudioEqBridge(
       engine: _engine,
       onStatus: (status) {
+        if (_disposed) return;
         systemAudioEqStatus = status;
         notifyListeners();
       },
