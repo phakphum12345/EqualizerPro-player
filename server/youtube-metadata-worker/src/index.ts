@@ -52,6 +52,17 @@ async function rateLimit(request: Request, env: Env): Promise<boolean> {
   return true;
 }
 
+
+async function cacheKey(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(value),
+  );
+  const hex = Array.from(new Uint8Array(digest))
+    .map((byte) => byte.toString(16).padStart(2, '0'))
+    .join('');
+  return `youtube:${hex}`;
+}
 async function cachedJson<T>(key: string, env: Env, load: () => Promise<T>): Promise<T> {
   const cached = await env.RESPONSE_CACHE.get(key);
   if (cached) return JSON.parse(cached) as T;
@@ -125,7 +136,7 @@ export default {
       if (url.pathname === "/v1/youtube/search") {
         const query = (url.searchParams.get("q") ?? "").trim();
         if (query.length < 2 || query.length > 100) return json({ error: "invalid_query" }, 400, origin);
-        const key = `search:${query.toLowerCase()}:${maxResults}:${pageToken}`;
+        const key = await cacheKey(`search:${query.toLowerCase()}:${maxResults}:${pageToken}`);
         const data = await cachedJson(key, env, async () => {
           const payload = await youtubeGet<{ items?: Array<Record<string, any>>; nextPageToken?: string }>(
             "search",
@@ -142,7 +153,7 @@ export default {
 
       const playlistId = (url.searchParams.get("playlistId") ?? "").trim();
       if (!PLAYLIST_ID.test(playlistId)) return json({ error: "invalid_playlist_id" }, 400, origin);
-      const key = `playlist:${playlistId}:${maxResults}:${pageToken}`;
+      const key = await cacheKey(`playlist:${playlistId}:${maxResults}:${pageToken}`);
       const data = await cachedJson(key, env, async () => {
         const payload = await youtubeGet<{ items?: Array<Record<string, any>>; nextPageToken?: string }>(
           "playlistItems",
