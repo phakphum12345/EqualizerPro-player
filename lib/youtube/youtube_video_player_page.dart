@@ -43,10 +43,7 @@ class _YoutubeVideoPlayerPageState extends State<YoutubeVideoPlayerPage> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            YoutubePlayer(
-              controller: _controller,
-              aspectRatio: 16 / 9,
-            ),
+            YoutubePlayer(controller: _controller, aspectRatio: 16 / 9),
             const SizedBox(height: 16),
             Text(
               'YouTube playback',
