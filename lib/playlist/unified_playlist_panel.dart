@@ -377,7 +377,7 @@ class _UnifiedPlaylistPanelState extends State<UnifiedPlaylistPanel> {
                     const Text(
                       'เพิ่มเพลงจากเครื่องหรือเพิ่มลิงก์ YouTube ได้จากด้านบน',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: const Color(0xFFA1A1C0), fontSize: 12),
+                      style: TextStyle(color: Color(0xFFA1A1C0), fontSize: 12),
                     ),
                     if (_filter != _PlaylistFilter.all)
                       TextButton(
