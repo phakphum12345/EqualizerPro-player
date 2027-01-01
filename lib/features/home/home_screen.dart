@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -6,7 +8,6 @@ import '../../studio/studio_controller.dart';
 import '../../studio/studio_pages.dart';
 import '../../studio/studio_models.dart';
 import '../../studio/studio_painters.dart';
-import '../../youtube/youtube_page.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -281,7 +282,7 @@ class _HomeWavePainter extends CustomPainter {
     final path = Path();
     for (var x = 0.0; x <= size.width; x += 2) {
       final y = size.height / 2 +
-          12 * (0.55 * (x / size.width * 18).sin() + 0.3 * (x / size.width * 31).sin());
+          12 * (0.55 * math.sin(x / size.width * 18) + 0.3 * math.sin(x / size.width * 31));
       if (x == 0) {
         path.moveTo(x, y);
       } else {
