@@ -1,10 +1,12 @@
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
 import 'studio_controller.dart';
 import 'studio_models.dart';
 import 'studio_painters.dart';
+import '../youtube/youtube_playback_controller.dart';
 
 class StudioPage extends StatelessWidget {
   const StudioPage({super.key});
@@ -62,6 +64,7 @@ class PlayerPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<StudioController>();
+    final youtube = context.watch<YoutubePlaybackController>();
     final track = controller.currentTrack;
     return DropTarget(
       onDragEntered: (_) => controller.setDraggingFile(true),
@@ -89,6 +92,11 @@ class PlayerPanel extends StatelessWidget {
             duration: const Duration(milliseconds: 280),
             child: controller.isDraggingFile
                 ? const _DropOverlay(key: ValueKey('drop'))
+                : youtube.hasVideo
+                ? _YoutubeNowPlaying(
+                    key: const ValueKey('youtube'),
+                    compact: compact,
+                  )
                 : Column(
                     key: const ValueKey('player'),
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -212,6 +220,68 @@ class PlayerPanel extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _YoutubeNowPlaying extends StatelessWidget {
+  const _YoutubeNowPlaying({super.key, required this.compact});
+
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final youtube = context.watch<YoutubePlaybackController>();
+    final player = youtube.playerController;
+    if (player == null) return const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const _SectionEyebrow(label: 'NOW PLAYING · YOUTUBE'),
+            const Spacer(),
+            IconButton(
+              tooltip: 'Stop YouTube playback',
+              onPressed: youtube.clear,
+              icon: const Icon(Icons.stop_circle_outlined),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Text(
+          youtube.title ?? 'YouTube video',
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+            fontSize: compact ? 19 : 24,
+          ),
+        ),
+        const SizedBox(height: 5),
+        Text(
+          youtube.channelTitle ?? 'YouTube',
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.5),
+            fontSize: 12.5,
+          ),
+        ),
+        SizedBox(height: compact ? 16 : 22),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(18),
+          child: YoutubePlayer(controller: player, aspectRatio: 16 / 9),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          'Official YouTube player · EQ/DSP is not applied. '
+          'Use local or imported audio for EqualizerPro processing.',
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.5),
+            fontSize: 11,
+            height: 1.4,
+          ),
+        ),
+      ],
     );
   }
 }
