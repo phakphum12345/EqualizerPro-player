@@ -93,11 +93,11 @@ class PlayerPanel extends StatelessWidget {
             child: controller.isDraggingFile
                 ? const _DropOverlay(key: ValueKey('drop'))
                 : youtube.hasVideo
-                ? _YoutubeNowPlaying(
+                    ? _YoutubeNowPlaying(
                     key: const ValueKey('youtube'),
                     compact: compact,
                   )
-                : Column(
+                    : Column(
                     key: const ValueKey('player'),
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
