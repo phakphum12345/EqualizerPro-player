@@ -217,13 +217,15 @@ class StudioController extends ChangeNotifier {
     if (!hasDecodedLocalAudio) {
       return isLoadingTrack
           ? 'The selected track is loading and being decoded.'
-          : 'The decoded audio voice is not ready. Try playing the track again.';
+          : 'The decoded audio voice is not ready. '
+              'Try playing the track again.';
     }
     if (!dspFiltersReady) {
       return 'One or more DSP filters are unavailable. Check the audio engine.';
     }
     if (!isPlaying) {
-      return 'The local audio route is ready. Press Play to start DSP processing.';
+      return 'The local audio route is ready. '
+          'Press Play to start DSP processing.';
     }
     return 'Local audio is playing through the configured SoLoud DSP chain.';
   }
