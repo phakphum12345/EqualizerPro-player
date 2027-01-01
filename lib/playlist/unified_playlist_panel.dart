@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../app/theme/app_colors.dart';
 import '../library/local_audio_library.dart';
 import '../studio/studio_controller.dart';
 import 'unified_playlist_store.dart';
@@ -216,14 +215,14 @@ class _UnifiedPlaylistPanelState extends State<UnifiedPlaylistPanel> {
       label: Text(label),
       selected: selected,
       showCheckmark: false,
-      selectedColor: AppColors.primary,
-      backgroundColor: AppColors.card2,
+      selectedColor: const Color(0xFF7C3AED),
+      backgroundColor: const Color(0xFF1C1C38),
       labelStyle: TextStyle(
-        color: selected ? Colors.white : AppColors.subText,
+        color: selected ? Colors.white : const Color(0xFFA1A1C0),
         fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
       ),
       side: BorderSide(
-        color: selected ? AppColors.primaryLight : AppColors.border,
+        color: selected ? const Color(0xFF8B5CF6) : const Color(0xFF33334F),
       ),
       onSelected: (_) => setState(() => _filter = filter),
     );
@@ -361,7 +360,7 @@ class _UnifiedPlaylistPanelState extends State<UnifiedPlaylistPanel> {
                           ? Icons.favorite_border_rounded
                           : Icons.music_note_rounded,
                       size: 38,
-                      color: AppColors.primaryLight,
+                      color: const Color(0xFF8B5CF6),
                     ),
                     const SizedBox(height: 10),
                     Text(
@@ -377,7 +376,7 @@ class _UnifiedPlaylistPanelState extends State<UnifiedPlaylistPanel> {
                     const Text(
                       'เพิ่มเพลงจากเครื่องหรือเพิ่มลิงก์ YouTube ได้จากด้านบน',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: AppColors.subText, fontSize: 12),
+                      style: TextStyle(color: const Color(0xFFA1A1C0), fontSize: 12),
                     ),
                     if (_filter != _PlaylistFilter.all)
                       TextButton(
@@ -412,8 +411,8 @@ class _UnifiedPlaylistPanelState extends State<UnifiedPlaylistPanel> {
                       height: 56,
                       decoration: BoxDecoration(
                         color: isLocal
-                            ? AppColors.primary.withValues(alpha: 0.18)
-                            : AppColors.youtube.withValues(alpha: 0.14),
+                            ? const Color(0xFF7C3AED).withValues(alpha: 0.18)
+                            : const Color(0xFFFF0000).withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Icon(
@@ -421,8 +420,8 @@ class _UnifiedPlaylistPanelState extends State<UnifiedPlaylistPanel> {
                             ? Icons.music_note_rounded
                             : Icons.smart_display_rounded,
                         color: isLocal
-                            ? AppColors.primaryLight
-                            : AppColors.youtube,
+                            ? const Color(0xFF8B5CF6)
+                            : const Color(0xFFFF0000),
                         size: 26,
                       ),
                     ),
@@ -449,8 +448,8 @@ class _UnifiedPlaylistPanelState extends State<UnifiedPlaylistPanel> {
                                 ? Icons.favorite_rounded
                                 : Icons.favorite_border_rounded,
                             color: entry.isFavorite
-                                ? AppColors.pink
-                                : AppColors.inactive,
+                                ? const Color(0xFFEC4899)
+                                : const Color(0xFF8E8EA8),
                           ),
                         ),
                         IconButton(
