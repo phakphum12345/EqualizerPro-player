@@ -78,7 +78,7 @@ void main() {
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.text('Home'), findsWidgets);
 
-    await tester.tap(find.text('EQ'));
+    await tester.tap(find.text('EQ').first);
     await tester.pumpAndSettle();
     expect(find.text('Equalizer'), findsOneWidget);
 
