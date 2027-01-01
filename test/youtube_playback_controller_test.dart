@@ -6,11 +6,9 @@ import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('keeps one selected video and pauses without auto-resuming', () async {
+  test('pauses the selected video on background', () async {
     final fake = _FakeYoutubePlayerController();
-    final controller = YoutubePlaybackController(
-      playerFactory: (_) => fake,
-    );
+    final controller = YoutubePlaybackController(playerFactory: (_) => fake);
 
     await controller.playVideo(
       videoId: 'M7lc1UVf-VE',
