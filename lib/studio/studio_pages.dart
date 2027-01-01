@@ -1422,7 +1422,6 @@ class LibraryPanel extends StatelessWidget {
   }
 }
 
-
 class AudioDiagnosticsPanel extends StatelessWidget {
   const AudioDiagnosticsPanel({super.key});
 
@@ -1581,9 +1580,7 @@ class _DiagnosticStageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = active
-        ? const Color(0xFF45D9F5)
-        : const Color(0xFF8B93A2);
+    final accent = active ? const Color(0xFF45D9F5) : const Color(0xFF8B93A2);
     final statusIcon = active
         ? Icons.check_circle_rounded
         : Icons.radio_button_unchecked;
