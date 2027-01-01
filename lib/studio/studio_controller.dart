@@ -248,9 +248,7 @@ class StudioController extends ChangeNotifier {
       await session.configure(const AudioSessionConfiguration.music());
       await session.setActive(true);
       if (_supportsAudioDeviceEnumeration) {
-        _updateAudioOutputRoute(
-          await session.getDevices(includeInputs: false),
-        );
+        _updateAudioOutputRoute(await session.getDevices(includeInputs: false));
       }
       await _engine.init(
         automaticCleanup: true,
