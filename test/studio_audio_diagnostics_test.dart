@@ -36,6 +36,7 @@ void main() {
     );
 
     controller.dispose();
+    youtube.dispose();
   });
 
   testWidgets('YouTube diagnostics never claim local DSP', (tester) async {
