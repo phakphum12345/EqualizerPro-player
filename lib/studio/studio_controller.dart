@@ -244,6 +244,7 @@ class StudioController extends ChangeNotifier {
             final handle = _validHandle;
             if (handle != null) _engine.setPause(handle, true);
             isPlaying = false;
+            _publishAudioServiceState();
             notifyListeners();
           }
         } else if (event.type == AudioInterruptionType.duck) {
@@ -505,6 +506,7 @@ class StudioController extends ChangeNotifier {
       tracks
         ..clear()
         ..addAll(restored);
+      _publishAudioServiceQueue();
       notifyListeners();
     } catch (error) {
       _setMessage('Saved audio library could not be restored: $error', true);
@@ -715,6 +717,7 @@ class StudioController extends ChangeNotifier {
           isPlaying = false;
           position = duration;
           _handle = null;
+          _publishAudioServiceState();
           notifyListeners();
           unawaited(_handleTrackCompleted());
         }
@@ -844,6 +847,7 @@ class StudioController extends ChangeNotifier {
       Duration(milliseconds: (duration.inMilliseconds * value).round()),
     );
     position = _engine.getPosition(handle);
+    _publishAudioServiceState();
     notifyListeners();
   }
 
@@ -951,6 +955,7 @@ class StudioController extends ChangeNotifier {
 
   void toggleShuffle() {
     shuffle = !shuffle;
+    _publishAudioServiceState();
     notifyListeners();
   }
 
