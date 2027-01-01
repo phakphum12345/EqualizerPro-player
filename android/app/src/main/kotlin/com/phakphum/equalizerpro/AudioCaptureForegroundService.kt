@@ -122,6 +122,9 @@ class AudioCaptureForegroundService : Service() {
         val config = AudioPlaybackCaptureConfiguration.Builder(mediaProjection)
             .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
             .addMatchingUsage(AudioAttributes.USAGE_GAME)
+            // Never capture EqualizerPro's own output; this prevents feedback
+            // when local playback and system-audio capture overlap.
+            .excludeUid(applicationInfo.uid)
             .build()
         val format = AudioFormat.Builder()
             .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
