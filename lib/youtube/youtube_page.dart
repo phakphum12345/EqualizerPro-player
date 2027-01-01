@@ -29,6 +29,7 @@ class _YoutubePageState extends State<YoutubePage> {
   String? _searchNextPageToken;
   String? _searchError;
   bool _searching = false;
+  bool _importing = false;
 
   List<YoutubePlaylist> _playlists = const [];
   String? _selectedId;
@@ -124,6 +125,48 @@ class _YoutubePageState extends State<YoutubePage> {
       setState(() { _playlists = items; _error = null; });
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Video added to your playlist.')));
     } catch (error) { if (mounted) setState(() => _error = 'Could not save video: ' + error.toString()); }
+  }
+  String? _playlistIdFromInput(String raw) {
+    final value = raw.trim();
+    bool valid(String candidate) => candidate.length >= 10 && candidate.length <= 80 && !RegExp(r'[^A-Za-z0-9_-]').hasMatch(candidate);
+    if (valid(value)) return value;
+    final normalized = value.contains('://') ? value : 'https://' + value;
+    final uri = Uri.tryParse(normalized);
+    if (uri == null || !{'youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com'}.contains(uri.host.toLowerCase())) return null;
+    final playlistId = uri.queryParameters['list'];
+    return playlistId != null && valid(playlistId) ? playlistId : null;
+  }
+
+  Future<void> _importPlaylist() async {
+    final playlist = _selected;
+    final playlistId = _playlistIdFromInput(_linkController.text);
+    if (playlist == null || playlistId == null) { setState(() => _error = 'Enter a valid YouTube playlist URL or ID.'); return; }
+    if (!_metadataApi.isConfigured) { setState(() => _error = 'Playlist import is not configured. Set YOUTUBE_API_BASE_URL.'); return; }
+    setState(() { _importing = true; _error = null; });
+    var pageToken = '';
+    var added = 0;
+    final seenTokens = <String>{};
+    try {
+      do {
+        final page = await _metadataApi.playlistItems(playlistId, pageToken: pageToken.isEmpty ? null : pageToken);
+        for (final video in page.items) {
+          final current = (await _store).load().firstWhere((item) => item.id == playlist.id, orElse: () => playlist);
+          final exists = current.entries.any((entry) => entry.videoId == video.videoId);
+          await (await _store).add(playlist.id, video.watchUrl, title: video.title, channelTitle: video.channelTitle, thumbnailUrl: video.thumbnailUrl);
+          if (!exists) added++;
+        }
+        pageToken = page.nextPageToken ?? '';
+        if (pageToken.isNotEmpty && !seenTokens.add(pageToken)) throw const FormatException('Repeated YouTube page token.');
+      } while (pageToken.isNotEmpty);
+      final items = (await _store).load();
+      if (!mounted) return;
+      setState(() { _playlists = items; _linkController.clear(); });
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Imported ' + added.toString() + ' new video links.')));
+    } catch (error) {
+      final items = (await _store).load();
+      if (!mounted) return;
+      setState(() { _playlists = items; _error = added > 0 ? 'Imported ' + added.toString() + ' links; later pages failed: ' + error.toString() : 'Playlist import failed: ' + error.toString(); });
+    } finally { if (mounted) setState(() => _importing = false); }
   }
   Future<void> _add() async {
     final link = YoutubeLink.tryParse(_linkController.text);
@@ -425,6 +468,12 @@ class _YoutubePageState extends State<YoutubePage> {
             ),
           ),
           const SizedBox(height: 14),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: _loading || _importing ? null : _importPlaylist,
+            icon: _importing ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.playlist_add_check),
+            label: Text(_importing ? 'Importing playlist…' : 'Import YouTube playlist'),
+          ),
           if (_loading)
             const Center(child: CircularProgressIndicator())
           else if (playlist != null)
@@ -492,10 +541,8 @@ class _YoutubePageState extends State<YoutubePage> {
                           child: ListTile(
                             contentPadding: EdgeInsets.zero,
                             leading: const Icon(Icons.drag_handle),
-                            title: Text('YouTube · ${entry.videoId}'),
-                            subtitle: const Text(
-                              'External playback · EQ not applied',
-                            ),
+                            title: Text(entry.title ?? 'YouTube · ${entry.videoId}', maxLines: 2, overflow: TextOverflow.ellipsis),
+                            subtitle: Text(entry.channelTitle ?? 'Official embedded playback · EQ not applied'),
                             onTap: _opening
                                 ? null
                                 : () {
