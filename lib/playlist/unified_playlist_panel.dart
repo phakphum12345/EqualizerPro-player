@@ -243,10 +243,8 @@ class _UnifiedPlaylistPanelState extends State<UnifiedPlaylistPanel> {
         .where((entry) {
           return switch (_filter) {
             _PlaylistFilter.all => true,
-            _PlaylistFilter.songs =>
-              entry.source == PlaylistSource.localAudio,
-            _PlaylistFilter.videos =>
-              entry.source == PlaylistSource.youtubeLink,
+            _PlaylistFilter.songs => entry.source == PlaylistSource.localAudio,
+            _PlaylistFilter.videos => entry.source == PlaylistSource.youtubeLink,
             _PlaylistFilter.favorites => entry.isFavorite,
           };
         })
