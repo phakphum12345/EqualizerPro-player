@@ -1,6 +1,6 @@
-import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:audio_service/audio_service.dart';
 
 import 'studio/studio_audio_handler.dart';
 import 'package:provider/provider.dart';
