@@ -100,7 +100,7 @@ class _StudioShellState extends State<StudioShell> {
                     : Icons.check_circle_outline_rounded,
                 color: controller.messageIsError
                     ? const Color(0xFFFF8B8B)
-                    : const Color(0xFF9B7BFF),
+                    : const Color(0xFF8B5CF6),
               ),
               const SizedBox(width: 12),
               Expanded(child: Text(controller.message!)),
@@ -256,7 +256,7 @@ class _TopBar extends StatelessWidget {
               switch (value) {
                 case 'assistant':
                   page = Scaffold(
-                    backgroundColor: const Color(0xFF080B11),
+                    backgroundColor: const Color(0xFF050510),
                     appBar: AppBar(title: const Text('EQ Assistant')),
                     body: const AiAssistantTab(),
                   );
@@ -308,7 +308,7 @@ class _MobileNavigation extends StatelessWidget {
     return NavigationBar(
       height: 68,
       backgroundColor: const Color(0xF20D1219),
-      indicatorColor: const Color(0x229B7BFF),
+      indicatorColor: const Color(0x338B5CF6),
       selectedIndex: controller.selectedTab,
       onDestinationSelected: controller.selectTab,
       destinations: [
@@ -361,7 +361,7 @@ class _NavigationTile extends StatelessWidget {
               Text(
                 destination.label,
                 style: TextStyle(
-                  color: selected ? const Color(0xFF11170B) : Colors.white54,
+                  color: selected ? const Color(0xFF050510) : Colors.white54,
                   fontSize: 9.5,
                   fontWeight: FontWeight.w700,
                 ),
@@ -422,7 +422,7 @@ class _EngineStatus extends StatelessWidget {
             height: 7,
             decoration: BoxDecoration(
               color: ready && active
-                  ? const Color(0xFF9B7BFF)
+                  ? const Color(0xFF8B5CF6)
                   : ready
                   ? const Color(0xFFFFD86B)
                   : Colors.white30,
@@ -454,7 +454,7 @@ class _AboutDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return AlertDialog(
       backgroundColor: const Color(0xFF151B24),
-      icon: const Icon(Icons.graphic_eq_rounded, color: Color(0xFF9B7BFF)),
+      icon: const Icon(Icons.graphic_eq_rounded, color: Color(0xFF8B5CF6)),
       title: const Text('Equalizer Pro'),
       content: const Text(
         'Your equalizer and effect settings are saved automatically on this device. '
