@@ -1,3 +1,4 @@
+// dart format off
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -208,3 +209,4 @@ class _VerticalEqBand extends StatelessWidget {
     );
   }
 }
+// dart format on
