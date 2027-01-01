@@ -173,7 +173,10 @@ class _HomeMenuCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: Color(0xFF8E8EA8)),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: Color(0xFF8E8EA8),
+              ),
             ],
           ),
         ),
