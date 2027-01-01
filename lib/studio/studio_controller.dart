@@ -537,8 +537,9 @@ class StudioController extends ChangeNotifier {
                                 .toDouble(),
                           )
                           .toList(growable: false),
-                      accentValue: 0xFFC8FF3D,
+                      accentValue: 0xFF8B5CF6,
                       isCustom: true,
+                      preampDb: (item['preampDb'] as num?)?.toDouble() ?? 0,
                     ),
                   )
                   .where((preset) => preset.name.isNotEmpty),
@@ -647,7 +648,13 @@ class StudioController extends ChangeNotifier {
       'eq.custom_presets',
       jsonEncode(
         customPresets
-            .map((preset) => {'name': preset.name, 'gains': preset.gains})
+            .map(
+              (preset) => {
+                'name': preset.name,
+                'gains': preset.gains,
+                'preampDb': preset.preampDb,
+              },
+            )
             .toList(growable: false),
       ),
     );
@@ -1043,8 +1050,9 @@ class StudioController extends ChangeNotifier {
         description: 'Your saved DSP profile',
         icon: Icons.tune_rounded,
         gains: _gainsInFrequencyOrder(),
-        accentValue: 0xFFC8FF3D,
+        accentValue: 0xFF8B5CF6,
         isCustom: true,
+        preampDb: preampDb,
       ),
     );
     activePresetName = cleanName;
