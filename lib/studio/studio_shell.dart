@@ -65,10 +65,7 @@ class _StudioShellState extends State<StudioShell> {
       ),
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
-        children: [
-          const MiniPlayer(),
-          if (!desktop) const _MobileNavigation(),
-        ],
+        children: [const MiniPlayer(), if (!desktop) const _MobileNavigation()],
       ),
     );
   }
