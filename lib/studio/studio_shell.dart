@@ -542,7 +542,9 @@ class _NavigationTile extends StatelessWidget {
             children: [
               Icon(
                 selected ? destination.selectedIcon : destination.icon,
-                color: selected ? Colors.white : const Color(0xFF8E8EA8),
+                color: selected
+                    ? Colors.white
+                    : const Color(0xFF8E8EA8),
                 size: 20,
               ),
               const SizedBox(width: 13),
@@ -551,7 +553,9 @@ class _NavigationTile extends StatelessWidget {
                 style: TextStyle(
                   color: selected ? Colors.white : Colors.white70,
                   fontSize: 12,
-                  fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                  fontWeight: selected
+                    ? FontWeight.w800
+                    : FontWeight.w600,
                 ),
               ),
             ],
