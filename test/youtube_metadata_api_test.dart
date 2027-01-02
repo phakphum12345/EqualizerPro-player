@@ -139,10 +139,11 @@ void main() {
           baseUrl: 'https://api.example.test',
         );
 
-        final page = await api.feed(region: 'TH', pageToken: 'feed-page');
+        final page = await api.feed(region: 'TH', category: 'live', pageToken: 'feed-page');
 
         expect(requestedUri.path, '/v1/youtube/feed');
         expect(requestedUri.queryParameters['region'], 'TH');
+        expect(requestedUri.queryParameters['category'], 'live');
         expect(requestedUri.queryParameters['pageToken'], 'feed-page');
         expect(page.items.single.videoId, 'abcdefghijk');
         expect(page.items.single.channelId, 'UCabcdefghij');
