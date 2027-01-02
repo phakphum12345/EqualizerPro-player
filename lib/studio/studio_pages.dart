@@ -263,7 +263,12 @@ class _YoutubeNowPlaying extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 10),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(18),
+          child: YoutubePlayer(controller: player, aspectRatio: 16 / 9),
+        ),
+        const SizedBox(height: 14),
+        const SizedBox(height: 0),
         Text(
           youtube.title ?? 'YouTube video',
           maxLines: 2,
@@ -280,11 +285,7 @@ class _YoutubeNowPlaying extends StatelessWidget {
             fontSize: 12.5,
           ),
         ),
-        SizedBox(height: compact ? 16 : 22),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(18),
-          child: YoutubePlayer(controller: player, aspectRatio: 16 / 9),
-        ),
+        const SizedBox(height: 4),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [

@@ -107,7 +107,7 @@ class _StudioShellState extends State<StudioShell> {
     if (youtube.hasVideo && !_youtubePausedForHiddenTab) {
       _youtubePausedForHiddenTab = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && controller.selectedTab != 0) {
+        if (mounted && controller.selectedTab != 1) {
           youtube.pauseForHiddenPage();
         }
       });

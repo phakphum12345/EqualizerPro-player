@@ -199,7 +199,7 @@ class _YoutubePageState extends State<YoutubePage> {
     String channelTitle,
   ) async {
     final studio = context.read<StudioController>();
-    studio.selectTab(0);
+    studio.selectTab(1);
     if (studio.isPlaying) {
       await studio.togglePlayback();
     }
