@@ -271,17 +271,27 @@ class _TopBar extends StatelessWidget {
               Theme.of(context).platform == TargetPlatform.android) ...[
             const SizedBox(width: 8),
             IconButton.filledTonal(
-              tooltip: controller.isSystemAudioEqRunning
+              tooltip: controller.isSystemAudioEqStarting
+                  ? 'Starting external audio EQ · ${controller.systemAudioEqStatus}'
+                  : controller.isSystemAudioEqRunning
                   ? 'Stop external audio EQ · ${controller.systemAudioEqStatus}'
                   : 'Capture audio for EQ',
-              onPressed: controller.isSystemAudioEqRunning
+              onPressed: controller.isSystemAudioEqStarting
+                  ? null
+                  : controller.isSystemAudioEqRunning
                   ? controller.stopSystemAudioEq
                   : controller.startSystemAudioEq,
-              icon: Icon(
-                controller.isSystemAudioEqRunning
-                    ? Icons.stop_circle_outlined
-                    : Icons.graphic_eq_rounded,
-              ),
+              icon: controller.isSystemAudioEqStarting
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Icon(
+                      controller.isSystemAudioEqRunning
+                          ? Icons.stop_circle_outlined
+                          : Icons.graphic_eq_rounded,
+                    ),
             ),
           ],
           const SizedBox(width: 8),
