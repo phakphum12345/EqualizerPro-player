@@ -12,25 +12,25 @@ Equalizer Pro is a responsive Flutter audio workspace for web, mobile, and deskt
 - Process audio with bass boost, spatial reverb, stereo width, output gain, dynamic normalization, warm saturation, and a safety limiter.
 - Use the Studio, Presets, and Library tabs in desktop or mobile layouts.
 - Open the top-bar **More tools** menu for the offline EQ guide, read-only GitHub PR workspace, and Help.
-- Open YouTube or YouTube Music in the trusted system browser, sign in with Google, then paste a video, Short, Live, or Music link into the YouTube tab.
-- Save YouTube links in named playlists and open them in the official YouTube / YouTube Music app; YouTube audio is not downloaded or processed by local DSP.
+- Search YouTube from inside the app through the configured metadata proxy, save video links in named playlists, and play supported videos in the official embedded YouTube player while the app is foregrounded.
+- Keep YouTube playback separate from the local DSP chain. Imported local audio uses EqualizerPro's EQ; YouTube media is never downloaded, extracted, or represented as DSP-processed.
 - Keep EQ and effect settings saved locally between launches.
 
-Imported audio stays on the device and is not uploaded. The local audio library persists imported audio bytes and metadata in app-private storage, restores saved tracks on launch, and supports reorder and removal. YouTube link playlists store URLs and metadata only and open through the official YouTube app or website; they are not downloaded or sent through local DSP. The EQ guide is rule-based and offline; a connected AI provider is not configured. The GitHub PR workspace is read-only, uses a temporary token only to read open PRs, and does not push code. The token is cleared when the screen is disposed. Pull Request details open in the official GitHub website.
+Imported audio stays on the device and is not uploaded. The local audio library persists imported audio bytes and metadata in app-private storage, restores saved tracks on launch, and supports reorder and removal. Unified playlists store references to local tracks and YouTube video links; YouTube metadata is fetched through the optional app-owned proxy, while playback uses the official embedded player and is never routed through local DSP. The EQ guide is rule-based and offline; a connected AI provider is not configured. The GitHub PR workspace is read-only, uses a temporary token only to read open PRs, and does not push code. The token is cleared when the screen is disposed. Pull Request details open in the official GitHub website.
 
 ## YouTube and Google sign-in
 
-Open the **YouTube** tab and choose **Open YouTube / Google login**. Google authentication takes place in the trusted system browser; Equalizer Pro never asks for or stores a Google password. Copy a song or video URL, return to Equalizer Pro, and choose **Paste link** to load it.
+Open the **YouTube** tab to search for videos, add results to playlists, or import a playlist URL/ID. Search and playlist metadata use the app-owned YouTube Data API proxy configured by `YOUTUBE_API_BASE_URL`; the API key stays in server-side secret configuration. If the proxy is not configured, search reports a provider-not-configured state rather than scraping YouTube.
 
-YouTube entries are saved as canonical links in named playlists and always open in the official YouTube or YouTube Music app. This feature does not download, extract, convert, or cache YouTube audio. Playlist order and names are stored locally on this device. EqualizerPro does not embed or capture YouTube playback. The local SoLoud EQ/DSP chain processes imported MP3, WAV, OGG, and FLAC files only. YouTube Premium offline downloads remain inside YouTube and cannot be exported as audio files by this app.
+Selected YouTube entries play in the official embedded YouTube player in the foreground, with YouTube controls, attribution and ads intact. Embedded YouTube playback pauses when the app/page is backgrounded and is not routed through EqualizerPro DSP. The app stores video IDs, canonical links and permitted metadata only; it does not download, extract, convert, or cache YouTube media. The local SoLoud EQ/DSP chain processes imported MP3, WAV, OGG, and FLAC files only. YouTube Premium offline downloads remain inside YouTube and cannot be exported as audio files by this app.
 
 ## Supported platforms
 
 | Platform | GitHub artifact | Package | Playback notes |
 | --- | --- | --- | --- |
-| Android | `equalizer-pro-android-<version>-<build>` | APK and AAB | Local DSP; YouTube opens externally |
-| iOS | `equalizer-pro-ios-<version>-<build>` | Unsigned IPA | Local DSP; YouTube opens externally |
-| Web | `equalizer-pro-web-<version>-<build>` | Static site ZIP | Browser audio; YouTube opens externally |
+| Android | `equalizer-pro-android-<version>-<build>` | APK and AAB | Local DSP; YouTube official player in foreground |
+| iOS | `equalizer-pro-ios-<version>-<build>` | Unsigned IPA | Local DSP; YouTube official player in foreground |
+| Web | `equalizer-pro-web-<version>-<build>` | Static site ZIP | Browser audio; YouTube official embedded player |
 | Windows | `equalizer-pro-windows-<version>-<build>` | Portable ZIP | Local DSP; YouTube opens in the browser |
 | Linux | `equalizer-pro-linux-<version>-<build>` | Portable TAR.GZ | Local DSP; YouTube opens in the browser |
 | macOS | `equalizer-pro-macos-<version>-<build>` | App ZIP | Local DSP; YouTube opens externally |
@@ -188,15 +188,13 @@ gh workflow run build-ios.yml -f build_name=1.2.0 -f build_number=3
 
 ## Implementation notes
 
-The app uses `flutter_soloud` for low-latency playback, its 10-band parametric EQ and global DSP filters, and `audio_session` for mobile audio focus. It uses `desktop_drop` for drag-and-drop input, `file_picker` for browsing, `provider` for state, and `shared_preferences` for local settings. The live waveform comes from the audio engine's playback samples. No remote service is required and audio never leaves the device.
+The app uses `flutter_soloud` for playback, its 10-band parametric EQ and global DSP filters, and `audio_session` for mobile audio focus. It uses `audio_service` for local-audio media-session controls, `desktop_drop` for drag-and-drop input, `file_picker` for browsing, `provider` for state, and `shared_preferences` for local settings. The live waveform comes from the audio engine's playback samples. Local audio stays on the device. Optional YouTube metadata search uses a separate server-side proxy and never transfers audio media.
 
 Preset and navigation regression coverage includes restoring custom presets after controller recreation and returning from Help and GitHub PR Workspace to Studio on narrow and desktop layouts.
 
 ## YouTube link playlists
 
-Playlists store validated YouTube video links and metadata only. Opening an entry launches the official YouTube app or website; EqualizerPro does not download, extract, cache, or export YouTube audio. The local EQ/DSP chain processes imported audio files, not playback from other apps.
-
-Playlist entries are validated as YouTube video links and are stored as links/metadata only. They do not become local audio files and cannot be sent through the local EQ playback path.
+Unified playlists can contain local-audio references and YouTube video links in one ordered queue. Local entries play through EqualizerPro's DSP chain; YouTube entries use the official embedded player in the foreground and are not DSP-processed. Playlist entries store references and metadata only, never downloaded YouTube media.
 
 Persistent native library hardening also rejects malformed filenames before deriving metadata and repairs missing/corrupt duplicate files when the user re-imports the original audio. Browser persistence is handled separately by PR #11.
 
