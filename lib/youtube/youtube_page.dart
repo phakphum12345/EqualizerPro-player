@@ -191,9 +191,44 @@ class _YoutubePageState extends State<YoutubePage> {
     }
   }
 
+  String _compactCount(double value) {
+    final formatted = value.toStringAsFixed(1);
+    return formatted.endsWith('.0')
+        ? formatted.substring(0, formatted.length - 2)
+        : formatted;
+  }
+
   String _formatViewCount(int count) {
-    if (count >= 1000000000) {
-      return '${(count / 1000000000).toStringAsFixed(1).replaceAll(RegExp(r'\\.0
+    if (count >= 1000000000) return '${_compactCount(count / 1000000000)}B';
+    if (count >= 1000000) return '${_compactCount(count / 1000000)}M';
+    if (count >= 1000) return '${_compactCount(count / 1000)}K';
+    return count.toString();
+  }
+
+  String _publishedAge(String? value) {
+    final publishedAt = DateTime.tryParse(value ?? '');
+    if (publishedAt == null) return '';
+    final age = DateTime.now().toUtc().difference(publishedAt.toUtc());
+    if (age.isNegative) return 'Scheduled';
+    if (age.inDays >= 365) return '${age.inDays ~/ 365}y ago';
+    if (age.inDays >= 30) return '${age.inDays ~/ 30}mo ago';
+    if (age.inDays >= 1) return '${age.inDays}d ago';
+    if (age.inHours >= 1) return '${age.inHours}h ago';
+    if (age.inMinutes >= 1) return '${age.inMinutes}m ago';
+    return 'just now';
+  }
+
+  String _videoSubtitle(YoutubeVideoMetadata video) {
+    final parts = <String>[video.channelTitle];
+    if (video.viewCount != null) {
+      parts.add('${_formatViewCount(video.viewCount!)} views');
+    }
+    final age = _publishedAge(video.publishedAt);
+    if (age.isNotEmpty) parts.add(age);
+    return parts.where((part) => part.isNotEmpty).join(' · ');
+  }
+
+  String? _playlistIdFromInput(String raw) {
     final value = raw.trim();
     bool isValid(String candidate) {
       return candidate.length >= 10 &&
