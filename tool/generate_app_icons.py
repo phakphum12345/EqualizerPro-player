@@ -88,7 +88,6 @@ def main() -> None:
         for density, (legacy_size, foreground_size) in ANDROID_DENSITIES.items():
             folder = ROOT / "android/app/src/main/res" / f"mipmap-{density}"
             save_size(master_png, legacy_size, folder / "ic_launcher.png")
-            save_size(master_png, legacy_size, folder / "ic_launcher_round.png")
             save_size(
                 foreground_png,
                 foreground_size,
