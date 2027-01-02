@@ -56,7 +56,7 @@ describe("YouTube metadata worker", () => {
     expect(body.nextPageToken).toBe("next_page");
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(String(fetchMock.mock.calls[0]?.[0])).toContain("key=test-key");
-    expect(String(fetchMock.mock.calls[1]?.[0])).toContain("part=statistics");
+    expect(String(fetchMock.mock.calls[1]?.[0])).toContain("part=snippet%2Cstatistics%2CcontentDetails");
     expect(String(fetchMock.mock.calls[1]?.[0])).toContain("id=abcdefghijk");
   });
 
