@@ -129,6 +129,14 @@ jobs:
       - name: Install packages
         run: flutter pub get
 
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.14
+
+      - name: Run Android JVM unit tests
+        run: cd android && gradle :app:testDebugUnitTest
+
       - name: Prepare Android release signing
         shell: bash
         env:
