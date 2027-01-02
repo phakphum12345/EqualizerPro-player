@@ -122,7 +122,8 @@ void main() {
                     'title': 'Popular track',
                     'channelTitle': 'Popular artist',
                     'channelId': 'UCabcdefghij',
-                    'channelThumbnailUrl': 'https://img.example.test/channel.jpg',
+                    'channelThumbnailUrl':
+                        'https://img.example.test/channel.jpg',
                     'durationSeconds': 185,
                     'watchUrl': 'https://www.youtube.com/watch?v=abcdefghijk',
                     'thumbnails': {
