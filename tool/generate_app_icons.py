@@ -64,7 +64,15 @@ def main() -> None:
     )
     if background is None:
         raise SystemExit("Master SVG must contain the full-bleed background rect.")
-    foreground_svg = (source[:background.start()] + source[background.end():]).encode()
+    foreground_source = source[:background.start()] + source[background.end():]
+    defs_end = foreground_source.index("</defs>") + len("</defs>")
+    foreground_source = (
+        foreground_source[:defs_end]
+        + '\\n  <g transform="translate(102.4 102.4) scale(0.8)">\\n'
+        + foreground_source[defs_end:]
+        + '\\n  </g>\\n'
+    )
+    foreground_svg = foreground_source.encode()
 
     with tempfile.TemporaryDirectory() as temporary:
         temp = Path(temporary)
