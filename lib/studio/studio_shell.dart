@@ -554,8 +554,8 @@ class _NavigationTile extends StatelessWidget {
                   color: selected ? Colors.white : Colors.white70,
                   fontSize: 12,
                   fontWeight: selected
-                    ? FontWeight.w800
-                    : FontWeight.w600,
+                      ? FontWeight.w800
+                      : FontWeight.w600,
                 ),
               ),
             ],
