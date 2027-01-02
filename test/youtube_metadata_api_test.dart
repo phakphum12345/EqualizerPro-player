@@ -19,6 +19,8 @@ void main() {
                 'videoId': 'abcdefghijk',
                 'title': 'Song title',
                 'channelTitle': 'Artist',
+                'publishedAt': '2026-12-01T00:00:00Z',
+                'viewCount': 12345,
                 'watchUrl': 'https://www.youtube.com/watch?v=abcdefghijk',
                 'thumbnails': {
                   'medium': {'url': 'https://img.example.test/thumb.jpg'},
@@ -42,6 +44,8 @@ void main() {
       expect(requestedUri.queryParameters['pageToken'], 'previous');
       expect(page.items.single.videoId, 'abcdefghijk');
       expect(page.items.single.title, 'Song title');
+      expect(page.items.single.publishedAt, '2026-12-01T00:00:00Z');
+      expect(page.items.single.viewCount, 12345);
       expect(
         page.items.single.thumbnailUrl,
         'https://img.example.test/thumb.jpg',
