@@ -680,99 +680,6 @@ class _YoutubePageState extends State<YoutubePage> {
         children: [
           _Panel(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'YouTube playlists',
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(height: 6),
-                const Text(
-                  'Search and save YouTube video links, then play them with the official embedded player. '
-                  'These are links, not downloaded audio files.',
-                ),
-                const SizedBox(height: 16),
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: [
-                    OutlinedButton.icon(
-                      onPressed: () => _open('https://www.youtube.com/'),
-                      icon: const Icon(Icons.open_in_new),
-                      label: const Text('Open YouTube'),
-                    ),
-                    OutlinedButton.icon(
-                      onPressed: () => _open('https://music.youtube.com/'),
-                      icon: const Icon(Icons.music_note),
-                      label: const Text('YouTube Music'),
-                    ),
-                    FilledButton.icon(
-                      onPressed: _create,
-                      icon: const Icon(Icons.playlist_add),
-                      label: const Text('New playlist'),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-          const YoutubeChannelPanel(),
-          const SizedBox(height: 14),
-          const UnifiedPlaylistPanel(),
-          const SizedBox(height: 14),
-          _Panel(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    const Expanded(
-                      child: Text(
-                        'Home feed',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: 'Refresh feed',
-                      onPressed: _feedLoading ? null : () => _loadFeed(),
-                      icon: const Icon(Icons.refresh),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                if (_feedError != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Text(
-                      _feedError!,
-                      style: const TextStyle(color: Colors.orangeAccent),
-                    ),
-                  ),
-                if (_feedLoading && _feed.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
-                for (final video in _feed) _feedCard(video),
-                if (_feedNextPageToken != null)
-                  OutlinedButton(
-                    onPressed: _feedLoading
-                        ? null
-                        : () => _loadFeed(loadMore: true),
-                    child: Text(
-                      _feedLoading ? 'Loading...' : 'Load more videos',
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-          _Panel(
-            child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Text(
@@ -850,6 +757,99 @@ class _YoutubePageState extends State<YoutubePage> {
               ],
             ),
           ),
+          const SizedBox(height: 14),
+          _Panel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Home feed',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Refresh feed',
+                      onPressed: _feedLoading ? null : () => _loadFeed(),
+                      icon: const Icon(Icons.refresh),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                if (_feedError != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      _feedError!,
+                      style: const TextStyle(color: Colors.orangeAccent),
+                    ),
+                  ),
+                if (_feedLoading && _feed.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
+                for (final video in _feed) _feedCard(video),
+                if (_feedNextPageToken != null)
+                  OutlinedButton(
+                    onPressed: _feedLoading
+                        ? null
+                        : () => _loadFeed(loadMore: true),
+                    child: Text(
+                      _feedLoading ? 'Loading...' : 'Load more videos',
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          _Panel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'YouTube playlists',
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Search and save YouTube video links, then play them with the official embedded player. '
+                  'These are links, not downloaded audio files.',
+                ),
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: () => _open('https://www.youtube.com/'),
+                      icon: const Icon(Icons.open_in_new),
+                      label: const Text('Open YouTube'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () => _open('https://music.youtube.com/'),
+                      icon: const Icon(Icons.music_note),
+                      label: const Text('YouTube Music'),
+                    ),
+                    FilledButton.icon(
+                      onPressed: _create,
+                      icon: const Icon(Icons.playlist_add),
+                      label: const Text('New playlist'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          const YoutubeChannelPanel(),
+          const SizedBox(height: 14),
+          const UnifiedPlaylistPanel(),
           const SizedBox(height: 14),
           _Panel(
             child: Column(
