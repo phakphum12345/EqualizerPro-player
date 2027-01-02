@@ -1,11 +1,13 @@
-import 'dart:math' as math;
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
 typedef YoutubePlayerControllerFactory =
     YoutubePlayerController Function(String videoId);
+
+enum YoutubeRepeatMode { off, one, all }
 
 /// Owns the single official embedded YouTube player used by Studio.
 ///
@@ -20,7 +22,9 @@ class YoutubePlaybackController extends ChangeNotifier
 
   final YoutubePlayerControllerFactory _playerFactory;
   YoutubePlayerController? _playerController;
+  StreamSubscription<YoutubePlayerValue>? _playerStateSubscription;
   int _playRequestGeneration = 0;
+  bool _handlingEnded = false;
   String? videoId;
   String? title;
   String? channelTitle;
@@ -35,6 +39,7 @@ class YoutubePlaybackController extends ChangeNotifier
   List<String> queueTitles = const [];
   int queueIndex = -1;
   bool shuffle = false;
+  YoutubeRepeatMode repeatMode = YoutubeRepeatMode.off;
   bool isPlaying = false;
 
   static YoutubePlayerController _createPlayer(String videoId) {
@@ -66,6 +71,9 @@ class YoutubePlaybackController extends ChangeNotifier
   }) async {
     // A newer selection or clear() invalidates any in-flight player teardown.
     final requestGeneration = ++_playRequestGeneration;
+    _handlingEnded = false;
+    await _playerStateSubscription?.cancel();
+    _playerStateSubscription = null;
     final previous = _playerController;
     _playerController = null;
     isPlaying = false;
@@ -84,6 +92,20 @@ class YoutubePlaybackController extends ChangeNotifier
       return;
     }
     _playerController = next;
+    _playerStateSubscription = next.stream.listen((value) {
+      if (requestGeneration != _playRequestGeneration ||
+          !identical(next, _playerController)) {
+        return;
+      }
+      if (value.playerState == PlayerState.ended) {
+        if (!_handlingEnded) {
+          _handlingEnded = true;
+          unawaited(_advanceAfterEnded(requestGeneration));
+        }
+      } else {
+        _handlingEnded = false;
+      }
+    });
     this.videoId = videoId;
     this.title = title;
     this.channelTitle = channelTitle;
@@ -98,6 +120,47 @@ class YoutubePlaybackController extends ChangeNotifier
     notifyListeners();
   }
 
+  Future<void> _advanceAfterEnded(int requestGeneration) async {
+    if (requestGeneration != _playRequestGeneration) return;
+    if (repeatMode == YoutubeRepeatMode.one) {
+      final currentVideoId = videoId;
+      final currentTitle = title;
+      final currentChannelTitle = channelTitle;
+      if (currentVideoId == null || currentTitle == null) {
+        isPlaying = false;
+        notifyListeners();
+        return;
+      }
+      await playVideo(
+        videoId: currentVideoId,
+        title: currentTitle,
+        channelTitle: currentChannelTitle ?? 'YouTube',
+        channelId: channelId,
+        channelThumbnailUrl: channelThumbnailUrl,
+        publishedAt: publishedAt,
+        tags: tags,
+        viewCount: viewCount,
+        likeCount: likeCount,
+        subscriberCount: subscriberCount,
+      );
+      return;
+    }
+    if (queueIds.isEmpty ||
+        queueTitles.length != queueIds.length ||
+        queueIndex < 0) {
+      isPlaying = false;
+      notifyListeners();
+      return;
+    }
+    final atEnd = !shuffle && queueIndex >= queueIds.length - 1;
+    if (atEnd && repeatMode != YoutubeRepeatMode.all) {
+      isPlaying = false;
+      notifyListeners();
+      return;
+    }
+    await _playOffset(1);
+  }
+
   void setQueue(List<String> ids, List<String> titles, int index) {
     queueIds = List.unmodifiable(ids);
     queueTitles = List.unmodifiable(titles);
@@ -108,6 +171,11 @@ class YoutubePlaybackController extends ChangeNotifier
 
   void toggleShuffle() {
     shuffle = !shuffle;
+    notifyListeners();
+  }
+
+  void setRepeatMode(YoutubeRepeatMode mode) {
+    repeatMode = mode;
     notifyListeners();
   }
 
@@ -149,6 +217,9 @@ class YoutubePlaybackController extends ChangeNotifier
 
   void clear() {
     ++_playRequestGeneration;
+    _handlingEnded = false;
+    unawaited(_playerStateSubscription?.cancel());
+    _playerStateSubscription = null;
     final previous = _playerController;
     _playerController = null;
     videoId = null;
@@ -184,6 +255,8 @@ class YoutubePlaybackController extends ChangeNotifier
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     ++_playRequestGeneration;
+    unawaited(_playerStateSubscription?.cancel());
+    _playerStateSubscription = null;
     final player = _playerController;
     _playerController = null;
     if (player != null) unawaited(player.close());
