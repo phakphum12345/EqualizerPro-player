@@ -14,8 +14,7 @@
       <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
   </defs>
-  <rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
-  <rect x="42" y="42" width="940" height="940" rx="196" fill="none" stroke="#FFFFFF" stroke-opacity=".08" stroke-width="8"/>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
   <g fill="none" stroke="url(#neon)" stroke-width="54" stroke-linecap="round" filter="url(#glow)">
     <path d="M178 548V476"/>
     <path d="M278 652V372"/>
