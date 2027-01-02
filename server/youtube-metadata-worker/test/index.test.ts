@@ -185,7 +185,6 @@ describe("YouTube metadata worker", () => {
         }],
         nextPageToken: "feed-next",
       }), { status: 200 }))
-      .mockResolvedValueOnce(new Response(JSON.stringify({ items: [] }), { status: 200 }))
       .mockResolvedValueOnce(new Response(JSON.stringify({
         items: [{
           id: "UCabcdefghij",
