@@ -129,8 +129,8 @@ class YoutubeMetadataApi {
                 (uri.host == 'localhost' || uri.host == '127.0.0.1')));
   }
 
-  Future<YoutubeMetadataPage> feed({String region = 'TH', String? pageToken}) =>
-      _get('/v1/youtube/feed', {'region': region, 'pageToken': ?pageToken});
+  Future<YoutubeMetadataPage> feed({String region = 'TH', String category = 'all', String? pageToken}) =>
+      _get('/v1/youtube/feed', {'region': region, 'category': category, 'pageToken': ?pageToken});
 
   Future<YoutubeMetadataPage> search(String query, {String? pageToken}) =>
       _get('/v1/youtube/search', {'q': query.trim(), 'pageToken': ?pageToken});
