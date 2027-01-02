@@ -162,8 +162,8 @@ class AudioCaptureForegroundService : Service() {
         val session = captureSession
         running = true
         startDispatcher(session)
-        registerAudioRouteMonitor()
         AudioCaptureEvents.emitState("capturing")
+        registerAudioRouteMonitor()
 
         readerThread = Thread({
             val buffer = ByteArray(4096)
