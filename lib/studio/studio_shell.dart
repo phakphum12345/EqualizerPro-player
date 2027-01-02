@@ -171,7 +171,11 @@ class _DesktopNavigation extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
         boxShadow: const [
-          BoxShadow(color: Color(0x66000000), blurRadius: 36, offset: Offset(0, 18)),
+          BoxShadow(
+            color: Color(0x66000000),
+            blurRadius: 36,
+            offset: Offset(0, 18),
+          ),
         ],
       ),
       child: Column(
@@ -202,10 +206,26 @@ class _DesktopNavigation extends StatelessWidget {
               ),
             ),
           ),
-          _LibraryNavigationTile(icon: Icons.queue_music_rounded, label: 'Playlists', onTap: () => controller.selectTab(1)),
-          _LibraryNavigationTile(icon: Icons.favorite_border_rounded, label: 'Liked Songs', onTap: () => controller.selectTab(1)),
-          _LibraryNavigationTile(icon: Icons.download_outlined, label: 'Downloads', onTap: () => controller.selectTab(1)),
-          _LibraryNavigationTile(icon: Icons.history_rounded, label: 'History', onTap: () => controller.selectTab(2)),
+          _LibraryNavigationTile(
+            icon: Icons.queue_music_rounded,
+            label: 'Playlists',
+            onTap: () => controller.selectTab(1),
+          ),
+          _LibraryNavigationTile(
+            icon: Icons.favorite_border_rounded,
+            label: 'Liked Songs',
+            onTap: () => controller.selectTab(1),
+          ),
+          _LibraryNavigationTile(
+            icon: Icons.download_outlined,
+            label: 'Downloads',
+            onTap: () => controller.selectTab(1),
+          ),
+          _LibraryNavigationTile(
+            icon: Icons.history_rounded,
+            label: 'History',
+            onTap: () => controller.selectTab(2),
+          ),
           const Spacer(),
           Container(
             margin: const EdgeInsets.fromLTRB(2, 12, 2, 12),
@@ -218,28 +238,51 @@ class _DesktopNavigation extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('NOW PLAYING', style: TextStyle(color: Colors.white.withValues(alpha: 0.42), fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 1.2)),
+                Text(
+                  'NOW PLAYING',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.42),
+                    fontSize: 9,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.2,
+                  ),
+                ),
                 const SizedBox(height: 9),
                 Row(
                   children: [
-                    const Icon(Icons.play_circle_fill_rounded, color: Color(0xFF8B5CF6), size: 28),
+                    const Icon(
+                      Icons.play_circle_fill_rounded,
+                      color: Color(0xFF8B5CF6),
+                      size: 28,
+                    ),
                     const SizedBox(width: 9),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            youtube.hasVideo ? (youtube.title ?? 'YouTube video') : 'Choose a video to play',
+                            youtube.hasVideo
+                                ? (youtube.title ?? 'YouTube video')
+                                : 'Choose a video to play',
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            youtube.hasVideo ? (youtube.channelTitle ?? '') : 'Your selection appears here',
+                            youtube.hasVideo
+                                ? (youtube.channelTitle ?? '')
+                                : 'Your selection appears here',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(color: Colors.white.withValues(alpha: 0.48), fontSize: 10),
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.48),
+                              fontSize: 10,
+                            ),
                           ),
                         ],
                       ),
@@ -252,7 +295,10 @@ class _DesktopNavigation extends StatelessWidget {
           _LibraryNavigationTile(
             icon: Icons.settings_outlined,
             label: 'Settings',
-            onTap: () => showDialog<void>(context: context, builder: (_) => const _AboutDialog()),
+            onTap: () => showDialog<void>(
+              context: context,
+              builder: (_) => const _AboutDialog(),
+            ),
           ),
           const SizedBox(height: 12),
         ],
@@ -262,29 +308,43 @@ class _DesktopNavigation extends StatelessWidget {
 }
 
 class _LibraryNavigationTile extends StatelessWidget {
-  const _LibraryNavigationTile({required this.icon, required this.label, required this.onTap});
+  const _LibraryNavigationTile({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
   final IconData icon;
   final String label;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(12),
-    child: SizedBox(
-      height: 40,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: Row(
-          children: [
-            Icon(icon, size: 18, color: Colors.white54),
-            const SizedBox(width: 12),
-            Text(label, style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
-          ],
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: SizedBox(
+        height: 40,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            children: [
+              Icon(icon, size: 18, color: Colors.white54),
+              const SizedBox(width: 12),
+              Text(
+                label,
+                style: const TextStyle(
+                  color: Colors.white70,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _TopBar extends StatelessWidget {
@@ -452,45 +512,63 @@ class _MobileNavigation extends StatelessWidget {
 }
 
 class _NavigationTile extends StatelessWidget {
-  const _NavigationTile({required this.destination, required this.selected, required this.onTap});
+  const _NavigationTile({
+    required this.destination,
+    required this.selected,
+    required this.onTap,
+  });
+
   final _Destination destination;
   final bool selected;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Tooltip(
-    message: destination.label,
-    waitDuration: const Duration(milliseconds: 400),
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(13),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        height: 46,
-        padding: const EdgeInsets.symmetric(horizontal: 13),
-        decoration: BoxDecoration(
-          color: selected ? const Color(0xFF8B5CF6) : Colors.transparent,
-          borderRadius: BorderRadius.circular(13),
-        ),
-        child: Row(
-          children: [
-            Icon(selected ? destination.selectedIcon : destination.icon,
-              color: selected ? Colors.white : const Color(0xFF8E8EA8), size: 20),
-            const SizedBox(width: 13),
-            Text(destination.label, style: TextStyle(
-              color: selected ? Colors.white : Colors.white70,
-              fontSize: 12,
-              fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-            )),
-          ],
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: destination.label,
+      waitDuration: const Duration(milliseconds: 400),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(13),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          height: 46,
+          padding: const EdgeInsets.symmetric(horizontal: 13),
+          decoration: BoxDecoration(
+            color: selected ? const Color(0xFF8B5CF6) : Colors.transparent,
+            borderRadius: BorderRadius.circular(13),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                selected ? destination.selectedIcon : destination.icon,
+                color: selected
+                    ? Colors.white
+                    : const Color(0xFF8E8EA8),
+                size: 20,
+              ),
+              const SizedBox(width: 13),
+              Text(
+                destination.label,
+                style: TextStyle(
+                  color: selected ? Colors.white : Colors.white70,
+                  fontSize: 12,
+                  fontWeight: selected
+                      ? FontWeight.w800
+                      : FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _BrandMark extends StatelessWidget {
   const _BrandMark({required this.compact});
+
   final bool compact;
 
   @override
@@ -502,9 +580,17 @@ class _BrandMark extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFF8B5CF6),
         borderRadius: BorderRadius.circular(13),
-        boxShadow: const [BoxShadow(color: Color(0x339B7BFF), blurRadius: 22, spreadRadius: 1)],
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x339B7BFF),
+            blurRadius: 22,
+            spreadRadius: 1,
+          ),
+        ],
       ),
-      child: const CustomPaint(painter: SpectrumLogoPainter(color: Color(0xFF10150B))),
+      child: const CustomPaint(
+        painter: SpectrumLogoPainter(color: Color(0xFF10150B)),
+      ),
     );
     if (compact) return logo;
     return Row(
@@ -512,12 +598,19 @@ class _BrandMark extends StatelessWidget {
       children: [
         logo,
         const SizedBox(width: 10),
-        const Flexible(child: Text(
-          'EqualizerPro',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: -0.3),
-        )),
+        const Flexible(
+          child: Text(
+            'EqualizerPro',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.3,
+            ),
+          ),
+        ),
       ],
     );
   }
