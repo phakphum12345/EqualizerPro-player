@@ -756,49 +756,6 @@ class _YoutubePageState extends State<YoutubePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  children: [
-                    const Expanded(
-                      child: Text(
-                        'Home feed',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: 'Refresh feed',
-                      onPressed: _feedLoading ? null : () => _loadFeed(),
-                      icon: const Icon(Icons.refresh),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                if (_feedError != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Text(
-                      _feedError!,
-                      style: const TextStyle(color: Colors.orangeAccent),
-                    ),
-                  ),
-                if (_feedLoading && _feed.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
-                for (final video in _feed) _feedCard(video),
-                if (_feedNextPageToken != null)
-                  OutlinedButton(
-                    onPressed: _feedLoading ? null : () => _loadFeed(loadMore: true),
-                    child: Text(_feedLoading ? 'Loading...' : 'Load more videos'),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-          _Panel(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
                 const Text(
                   'Search YouTube',
                   style: TextStyle(fontWeight: FontWeight.w800),
