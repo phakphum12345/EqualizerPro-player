@@ -139,7 +139,11 @@ void main() {
           baseUrl: 'https://api.example.test',
         );
 
-        final page = await api.feed(region: 'TH', category: 'live', pageToken: 'feed-page');
+        final page = await api.feed(
+          region: 'TH',
+          category: 'live',
+          pageToken: 'feed-page',
+        );
 
         expect(requestedUri.path, '/v1/youtube/feed');
         expect(requestedUri.queryParameters['region'], 'TH');
