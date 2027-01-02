@@ -661,7 +661,6 @@ class _YoutubePageState extends State<YoutubePage> {
                   onPressed: () => _addSearchResult(video),
                   icon: const Icon(Icons.playlist_add),
                 ),
-       
               ],
             ),
           ],
