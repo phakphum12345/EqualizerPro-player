@@ -14,6 +14,9 @@ class YoutubeVideoMetadata {
     this.channelId,
     this.channelThumbnailUrl,
     this.durationSeconds,
+    this.tags = const [],
+    this.likeCount,
+    this.subscriberCount,
   });
 
   final String videoId;
@@ -26,6 +29,9 @@ class YoutubeVideoMetadata {
   final String? channelId;
   final String? channelThumbnailUrl;
   final int? durationSeconds;
+  final List<String> tags;
+  final int? likeCount;
+  final int? subscriberCount;
 
   factory YoutubeVideoMetadata.fromJson(Map<String, dynamic> json) {
     final videoId = json['videoId'];
@@ -61,6 +67,11 @@ class YoutubeVideoMetadata {
       channelId: json['channelId'] as String?,
       channelThumbnailUrl: json['channelThumbnailUrl'] as String?,
       durationSeconds: (json['durationSeconds'] as num?)?.toInt(),
+      tags:
+          (json['tags'] as List<dynamic>?)?.whereType<String>().toList() ??
+          const [],
+      likeCount: (json['likeCount'] as num?)?.toInt(),
+      subscriberCount: (json['subscriberCount'] as num?)?.toInt(),
     );
   }
 }

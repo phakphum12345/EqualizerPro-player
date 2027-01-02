@@ -24,6 +24,13 @@ class YoutubePlaybackController extends ChangeNotifier
   String? videoId;
   String? title;
   String? channelTitle;
+  String? channelId;
+  String? channelThumbnailUrl;
+  String? publishedAt;
+  List<String> tags = const [];
+  int? viewCount;
+  int? likeCount;
+  int? subscriberCount;
   List<String> queueIds = const [];
   List<String> queueTitles = const [];
   int queueIndex = -1;
@@ -49,6 +56,13 @@ class YoutubePlaybackController extends ChangeNotifier
     required String videoId,
     required String title,
     required String channelTitle,
+    String? channelId,
+    String? channelThumbnailUrl,
+    String? publishedAt,
+    List<String> tags = const [],
+    int? viewCount,
+    int? likeCount,
+    int? subscriberCount,
   }) async {
     // A newer selection or clear() invalidates any in-flight player teardown.
     final requestGeneration = ++_playRequestGeneration;
@@ -73,6 +87,13 @@ class YoutubePlaybackController extends ChangeNotifier
     this.videoId = videoId;
     this.title = title;
     this.channelTitle = channelTitle;
+    this.channelId = channelId;
+    this.channelThumbnailUrl = channelThumbnailUrl;
+    this.publishedAt = publishedAt;
+    this.tags = List.unmodifiable(tags);
+    this.viewCount = viewCount;
+    this.likeCount = likeCount;
+    this.subscriberCount = subscriberCount;
     isPlaying = true;
     notifyListeners();
   }
@@ -133,6 +154,13 @@ class YoutubePlaybackController extends ChangeNotifier
     videoId = null;
     title = null;
     channelTitle = null;
+    channelId = null;
+    channelThumbnailUrl = null;
+    publishedAt = null;
+    tags = const [];
+    viewCount = null;
+    likeCount = null;
+    subscriberCount = null;
     isPlaying = false;
     if (previous != null) unawaited(previous.close());
     notifyListeners();

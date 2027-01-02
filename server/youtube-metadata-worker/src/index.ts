@@ -20,6 +20,9 @@ type VideoItem = {
   channelId?: string;
   channelThumbnailUrl?: string;
   durationSeconds?: number;
+  tags?: string[];
+  likeCount?: number;
+  subscriberCount?: number;
   thumbnails: Record<string, YouTubeThumbnail>;
   watchUrl: string;
 };
@@ -124,6 +127,8 @@ function mapVideo(item: Record<string, any>): VideoItem | null {
     ...(snippet.channelId ? { channelId: String(snippet.channelId) } : {}),
     ...(item.statistics?.viewCount ? { viewCount: Number(item.statistics.viewCount) } : {}),
     ...(parseDuration(item.contentDetails?.duration) !== undefined ? { durationSeconds: parseDuration(item.contentDetails?.duration) } : {}),
+    ...(Array.isArray(snippet.tags) ? { tags: snippet.tags.filter((tag: unknown): tag is string => typeof tag === "string") } : {}),
+    ...(Number.isSafeInteger(Number(item.statistics?.likeCount)) ? { likeCount: Number(item.statistics.likeCount) } : {}),
     thumbnails: snippet.thumbnails ?? {},
     watchUrl: `https://www.youtube.com/watch?v=${videoId}`,
   };
@@ -137,11 +142,12 @@ async function enrichItems(
   if (items.length === 0) return items;
   const details = new Map<string, any>();
   const avatars = new Map<string, string>();
+  const channelSubscribers = new Map<string, number>();
   if (includeVideoDetails) {
     try {
       const videos = await youtubeGet<{ items?: Array<Record<string, any>> }>(
         "videos",
-        { part: "statistics,contentDetails", id: items.map((i) => i.videoId).join(",") },
+        { part: "snippet,statistics,contentDetails", id: items.map((i) => i.videoId).join(",") },
         env,
       );
       for (const v of videos.items ?? []) if (typeof v.id === "string") details.set(v.id, v);
@@ -152,12 +158,17 @@ async function enrichItems(
     if (channelIds.length > 0) {
       const channels = await youtubeGet<{ items?: Array<Record<string, any>> }>(
         "channels",
-        { part: "snippet", id: channelIds.join(",") },
+        { part: "snippet,statistics", id: channelIds.join(",") },
         env,
       );
       for (const c of channels.items ?? []) {
         const url = c.snippet?.thumbnails?.default?.url;
+        const subscribers = Number(c.statistics?.subscriberCount);
         if (typeof c.id === "string" && typeof url === "string") avatars.set(c.id, url);
+        if (typeof c.id === "string" && c.statistics?.hiddenSubscriberCount !== true &&
+            Number.isSafeInteger(subscribers) && subscribers >= 0) {
+          channelSubscribers.set(c.id, subscribers);
+        }
       }
     }
   } catch {}
@@ -168,6 +179,9 @@ async function enrichItems(
     return {
       ...item,
       ...(item.channelId && avatars.has(item.channelId) ? { channelThumbnailUrl: avatars.get(item.channelId) } : {}),
+      ...(item.channelId && channelSubscribers.has(item.channelId) ? { subscriberCount: channelSubscribers.get(item.channelId) } : {}),
+      ...(d?.snippet?.tags && Array.isArray(d.snippet.tags) ? { tags: d.snippet.tags.filter((tag: unknown): tag is string => typeof tag === "string") } : {}),
+      ...(item.likeCount === undefined && Number.isSafeInteger(Number(d?.statistics?.likeCount)) ? { likeCount: Number(d.statistics.likeCount) } : {}),
       ...(item.viewCount === undefined && Number.isSafeInteger(views) ? { viewCount: views } : {}),
       ...(item.durationSeconds === undefined && duration !== undefined ? { durationSeconds: duration } : {}),
     };
