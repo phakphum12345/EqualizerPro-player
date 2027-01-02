@@ -33,9 +33,7 @@ class StudioController extends ChangeNotifier {
       handler.onPause = () async {
         if (isPlaying) await togglePlayback();
       };
-      handler.onStop = () async {
-        if (isPlaying) await togglePlayback();
-      };
+      handler.onStop = stopPlayback;
       handler.onPrevious = () => skip(-1);
       handler.onNext = () => skip(1);
       handler.onSeek = (value) async {
@@ -983,6 +981,26 @@ class StudioController extends ChangeNotifier {
     if (source != null && _engine.isInitialized) {
       await _engine.disposeSource(source);
     }
+  }
+
+  /// Stops the current local voice and resets its position.
+  ///
+  /// The decoded source remains available; the next Play command reloads it
+  /// through the normal track path so DSP settings and queue state stay intact.
+  Future<void> stopPlayback() async {
+    final handle = _validHandle;
+    try {
+      if (handle != null) await _engine.stop(handle);
+    } catch (error) {
+      _setMessage('Could not stop playback: $error', true);
+      return;
+    }
+    _handle = null;
+    isPlaying = false;
+    position = Duration.zero;
+    _lastPublishedAudioServiceSecond = null;
+    _publishAudioServiceState();
+    notifyListeners();
   }
 
   Future<void> togglePlayback() async {
