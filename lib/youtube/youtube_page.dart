@@ -198,8 +198,9 @@ class _YoutubePageState extends State<YoutubePage> {
   Future<void> _playVideo(
     String videoId,
     String title,
-    String channelTitle,
-  ) async {
+    String channelTitle, {
+    YoutubeVideoMetadata? metadata,
+  }) async {
     final studio = context.read<StudioController>();
     studio.selectTab(1);
     if (studio.isPlaying) {
@@ -210,6 +211,13 @@ class _YoutubePageState extends State<YoutubePage> {
       videoId: videoId,
       title: title,
       channelTitle: channelTitle,
+      channelId: metadata?.channelId,
+      channelThumbnailUrl: metadata?.channelThumbnailUrl,
+      publishedAt: metadata?.publishedAt,
+      tags: metadata?.tags ?? const [],
+      viewCount: metadata?.viewCount,
+      likeCount: metadata?.likeCount,
+      subscriberCount: metadata?.subscriberCount,
     );
   }
 

@@ -125,6 +125,9 @@ void main() {
                     'channelThumbnailUrl':
                         'https://img.example.test/channel.jpg',
                     'durationSeconds': 185,
+                    'tags': ['thai music', 'live'],
+                    'likeCount': 4321,
+                    'subscriberCount': 123456,
                     'watchUrl': 'https://www.youtube.com/watch?v=abcdefghijk',
                     'thumbnails': {
                       'medium': {'url': 'https://img.example.test/feed.jpg'},
@@ -156,6 +159,9 @@ void main() {
           'https://img.example.test/channel.jpg',
         );
         expect(page.items.single.durationSeconds, 185);
+        expect(page.items.single.tags, ['thai music', 'live']);
+        expect(page.items.single.likeCount, 4321);
+        expect(page.items.single.subscriberCount, 123456);
         expect(page.nextPageToken, 'feed-next');
       },
     );

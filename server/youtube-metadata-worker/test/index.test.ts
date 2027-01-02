@@ -56,7 +56,7 @@ describe("YouTube metadata worker", () => {
     expect(body.nextPageToken).toBe("next_page");
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(String(fetchMock.mock.calls[0]?.[0])).toContain("key=test-key");
-    expect(String(fetchMock.mock.calls[1]?.[0])).toContain("part=statistics");
+    expect(String(fetchMock.mock.calls[1]?.[0])).toContain("part=snippet%2Cstatistics%2CcontentDetails");
     expect(String(fetchMock.mock.calls[1]?.[0])).toContain("id=abcdefghijk");
   });
 
@@ -217,10 +217,11 @@ describe("YouTube metadata worker", () => {
             title: "Popular track",
             channelTitle: "Popular artist",
             channelId: "UCabcdefghij",
+            tags: ["thai music", "live"],
             thumbnails: { medium: { url: "https://img.example.test/feed.jpg" } },
           },
           contentDetails: { duration: "PT3M5S" },
-          statistics: { viewCount: "98765" },
+          statistics: { viewCount: "98765", likeCount: "4321" },
         }],
         nextPageToken: "feed-next",
       }), { status: 200 }))
@@ -228,6 +229,7 @@ describe("YouTube metadata worker", () => {
         items: [{
           id: "UCabcdefghij",
           snippet: { thumbnails: { default: { url: "https://img.example.test/channel.jpg" } } },
+          statistics: { subscriberCount: "123456", hiddenSubscriberCount: false },
         }],
       }), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
@@ -251,6 +253,9 @@ describe("YouTube metadata worker", () => {
       channelThumbnailUrl: "https://img.example.test/channel.jpg",
       viewCount: 98765,
       durationSeconds: 185,
+      tags: ["thai music", "live"],
+      likeCount: 4321,
+      subscriberCount: 123456,
     });
     expect(body.nextPageToken).toBe("feed-next");
     expect(String(fetchMock.mock.calls[0]?.[0])).toContain("chart=mostPopular");
