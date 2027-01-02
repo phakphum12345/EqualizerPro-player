@@ -21,7 +21,6 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<StudioController>();
-    final youtube = context.watch<YoutubePlaybackController?>();
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
       child: Center(
@@ -29,10 +28,6 @@ class HomeScreen extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 720),
           child: Column(
             children: [
-              if (youtube?.hasVideo ?? false) ...[
-                const PlayerPanel(),
-                const SizedBox(height: 20),
-              ],
               const SizedBox(height: 14),
               Container(
                 width: 104,
