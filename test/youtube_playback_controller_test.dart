@@ -47,7 +47,7 @@ void main() {
           return player;
         },
       );
-  
+
       controller.setQueue(
         ['video-1', 'video-2', 'video-3'],
         ['One', 'Two', 'Three'],
@@ -58,16 +58,16 @@ void main() {
         title: 'One',
         channelTitle: 'Channel',
       );
-  
+
       players.first.emit(PlayerState.ended);
       players.first.emit(PlayerState.ended);
       await Future<void>.delayed(Duration.zero);
-  
+
       expect(controller.videoId, 'video-2');
       expect(controller.queueIndex, 1);
       expect(players, hasLength(2));
       expect(players.first.closed, isTrue);
-  
+
       controller.clear();
       controller.dispose();
     },
