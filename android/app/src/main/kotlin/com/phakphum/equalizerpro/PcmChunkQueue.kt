@@ -1,47 +1,72 @@
 package com.phakphum.equalizerpro
 
-import java.util.concurrent.ArrayBlockingQueue
+import java.util.ArrayDeque
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 /**
  * A bounded single-producer/single-consumer PCM queue.
  *
- * When capture outpaces DSP playback, discard the oldest chunk so latency
- * remains bounded and the newest audio is preferred over stale audio.
+ * When capture outpaces DSP playback, discard the oldest chunk atomically so
+ * latency remains bounded and the newest audio is preferred over stale audio.
  */
-internal class PcmChunkQueue(capacity: Int) {
-    private val chunks = ArrayBlockingQueue<ByteArray>(capacity.also {
-        require(it > 0) { "PCM queue capacity must be positive." }
-    })
+internal class PcmChunkQueue(private val capacity: Int) {
+    private val lock = ReentrantLock()
+    private val notEmpty = lock.newCondition()
+    private val chunks = ArrayDeque<ByteArray>()
     private var accepting = true
 
-    @Synchronized
+    init {
+        require(capacity > 0) { "PCM queue capacity must be positive." }
+    }
+
     fun offerDroppingOldest(chunk: ByteArray): Boolean {
-        if (!accepting) return false
         require(chunk.isNotEmpty()) { "PCM chunks must not be empty." }
-        while (!chunks.offer(chunk)) {
-            chunks.poll()
+        return lock.withLock {
+            if (!accepting) return@withLock false
+            if (chunks.size == capacity) chunks.removeFirst()
+            chunks.addLast(chunk)
+            notEmpty.signal()
+            true
         }
-        return true
     }
 
-    fun poll(timeout: Long, unit: TimeUnit): ByteArray? = chunks.poll(timeout, unit)
+    @Throws(InterruptedException::class)
+    fun poll(timeout: Long, unit: TimeUnit): ByteArray? {
+        var remaining = unit.toNanos(timeout)
+        lock.lock()
+        try {
+            while (chunks.isEmpty() && accepting && remaining > 0) {
+                remaining = notEmpty.awaitNanos(remaining)
+            }
+            return if (chunks.isEmpty()) null else chunks.removeFirst()
+        } finally {
+            lock.unlock()
+        }
+    }
 
-    fun poll(): ByteArray? = chunks.poll()
+    fun poll(): ByteArray? = lock.withLock {
+        if (chunks.isEmpty()) null else chunks.removeFirst()
+    }
 
-    fun isNotEmpty(): Boolean = chunks.isNotEmpty()
+    fun isNotEmpty(): Boolean = lock.withLock { chunks.isNotEmpty() }
 
-    fun size(): Int = chunks.size
+    fun size(): Int = lock.withLock { chunks.size }
 
-    @Synchronized
     fun closeAndClear() {
-        accepting = false
-        chunks.clear()
+        lock.withLock {
+            accepting = false
+            chunks.clear()
+            notEmpty.signalAll()
+        }
     }
 
-    @Synchronized
     fun reopen() {
-        chunks.clear()
-        accepting = true
+        lock.withLock {
+            chunks.clear()
+            accepting = true
+            notEmpty.signalAll()
+        }
     }
 }
