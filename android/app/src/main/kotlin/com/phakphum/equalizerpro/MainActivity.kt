@@ -54,6 +54,12 @@ class MainActivity : AudioServiceActivity() {
                         }
                     }
                     "stopCapture" -> {
+                        // A pending MediaProjection result must never start a service
+                        // after the user stops capture or the Flutter bridge is disposed.
+                        pendingCaptureResult?.let { pending ->
+                            pendingCaptureResult = null
+                            pending.success(mapOf("status" to "cancelled", "captureStarted" to false))
+                        }
                         stopService(Intent(this, AudioCaptureForegroundService::class.java).apply {
                             action = AudioCaptureForegroundService.ACTION_STOP
                         })
