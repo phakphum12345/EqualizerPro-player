@@ -36,7 +36,9 @@ void main() {
     controller.dispose();
   });
 
-  test('automatically plays the next queued video exactly once on ended', () async {
+  test(
+    'automatically plays the next queued video exactly once on ended',
+    () async {
     final players = <_FakeYoutubePlayerController>[];
     final controller = YoutubePlaybackController(
       playerFactory: (_) {
