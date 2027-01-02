@@ -80,7 +80,7 @@ class YoutubePlaybackController extends ChangeNotifier
   void setQueue(List<String> ids, List<String> titles, int index) {
     queueIds = List.unmodifiable(ids);
     queueTitles = List.unmodifiable(titles);
-    queueIndex = ids.isEmpty ? -1 : index.clamp(0, ids.length - 1);
+    queueIndex = ids.isEmpty ? -1 : index.clamp(0, ids.length - 1).toInt();
   }
 
   void toggleShuffle() {
