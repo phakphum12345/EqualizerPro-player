@@ -124,6 +124,9 @@ jobs:
       - name: Install packages
         run: flutter pub get
 
+      - name: Run Android JVM unit tests
+        run: cd android && ./gradlew :app:testDebugUnitTest
+
       - name: Prepare Android release signing
         shell: bash
         env:
