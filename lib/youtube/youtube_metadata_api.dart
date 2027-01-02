@@ -67,7 +67,9 @@ class YoutubeVideoMetadata {
       channelId: json['channelId'] as String?,
       channelThumbnailUrl: json['channelThumbnailUrl'] as String?,
       durationSeconds: (json['durationSeconds'] as num?)?.toInt(),
-      tags: (json['tags'] as List<dynamic>?)?.whereType<String>().toList() ?? const [],
+      tags:
+          (json['tags'] as List<dynamic>?)?.whereType<String>().toList() ??
+          const [],
       likeCount: (json['likeCount'] as num?)?.toInt(),
       subscriberCount: (json['subscriberCount'] as num?)?.toInt(),
     );
