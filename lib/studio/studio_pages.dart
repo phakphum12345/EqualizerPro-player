@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'studio_controller.dart';
 import 'studio_models.dart';
@@ -243,11 +244,31 @@ class _YoutubeNowPlaying extends StatelessWidget {
 
   final bool compact;
 
+  String _formatCount(int? value) {
+    if (value == null || value < 0) return '';
+    if (value >= 1000000) {
+      return '${(value / 1000000).toStringAsFixed(1)}M';
+    }
+    if (value >= 1000) {
+      return '${(value / 1000).toStringAsFixed(1)}K';
+    }
+    return value.toString();
+  }
+
   @override
   Widget build(BuildContext context) {
     final youtube = context.watch<YoutubePlaybackController>();
     final player = youtube.playerController;
     if (player == null) return const SizedBox.shrink();
+
+    final metrics = [
+      if (youtube.likeCount != null)
+        '${_formatCount(youtube.likeCount)} likes',
+      if (youtube.viewCount != null)
+        '${_formatCount(youtube.viewCount)} views',
+      if (youtube.publishedAt != null)
+        DateTime.tryParse(youtube.publishedAt!)?.toLocal().toString().split(' ').first,
+    ].whereType<String>().toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -268,24 +289,118 @@ class _YoutubeNowPlaying extends StatelessWidget {
           child: YoutubePlayer(controller: player, aspectRatio: 16 / 9),
         ),
         const SizedBox(height: 14),
-        const SizedBox(height: 0),
         Text(
           youtube.title ?? 'YouTube video',
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: Theme.of(
-            context,
-          ).textTheme.headlineSmall?.copyWith(fontSize: compact ? 19 : 24),
-        ),
-        const SizedBox(height: 5),
-        Text(
-          youtube.channelTitle ?? 'YouTube',
-          style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.5),
-            fontSize: 12.5,
+          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+            fontSize: compact ? 19 : 24,
+            fontWeight: FontWeight.w800,
           ),
         ),
-        const SizedBox(height: 4),
+        if (youtube.tags.isNotEmpty) ...[
+          const SizedBox(height: 7),
+          Wrap(
+            spacing: 7,
+            runSpacing: 4,
+            children: [
+              for (final tag in youtube.tags.take(8))
+                Text(
+                  '#${tag.replaceAll(RegExp(r'\s+'), '')}',
+                  style: const TextStyle(
+                    color: Color(0xFFA78BFA),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+            ],
+          ),
+        ],
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            CircleAvatar(
+              radius: 22,
+              backgroundImage: youtube.channelThumbnailUrl == null
+                  ? null
+                  : NetworkImage(youtube.channelThumbnailUrl!),
+              child: youtube.channelThumbnailUrl == null
+                  ? const Icon(Icons.person_outline)
+                  : null,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    youtube.channelTitle ?? 'YouTube',
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                  if (youtube.subscriberCount != null)
+                    Text(
+                      '${_formatCount(youtube.subscriberCount)} subscribers',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.48),
+                        fontSize: 11,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            if (youtube.channelId != null)
+              OutlinedButton(
+                onPressed: () => launchUrl(
+                  Uri.parse(
+                    'https://www.youtube.com/channel/${youtube.channelId}',
+                  ),
+                  mode: LaunchMode.externalApplication,
+                ),
+                child: const Text('Open channel'),
+              ),
+          ],
+        ),
+        if (metrics.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Text(
+            metrics.join(' • '),
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.5),
+              fontSize: 11,
+            ),
+          ),
+        ],
+        Row(
+          children: [
+            IconButton(
+              tooltip: 'Open video on YouTube',
+              onPressed: () => launchUrl(
+                Uri.parse(
+                  'https://www.youtube.com/watch?v=${youtube.videoId}',
+                ),
+                mode: LaunchMode.externalApplication,
+              ),
+              icon: const Icon(Icons.thumb_up_alt_outlined),
+            ),
+            IconButton(
+              tooltip: 'Copy video link',
+              onPressed: () async {
+                await Clipboard.setData(
+                  ClipboardData(
+                    text:
+                        'https://www.youtube.com/watch?v=${youtube.videoId}',
+                  ),
+                );
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Video link copied')),
+                  );
+                }
+              },
+              icon: const Icon(Icons.share_outlined),
+            ),
+          ],
+        ),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
