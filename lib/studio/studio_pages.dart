@@ -244,6 +244,12 @@ class _YoutubeNowPlaying extends StatelessWidget {
 
   final bool compact;
 
+  String? _formatPublishedAt(String? value) {
+    final date = DateTime.tryParse(value ?? '');
+    if (date == null) return null;
+    return date.toLocal().toString().split(' ').first;
+  }
+
   String _formatCount(int? value) {
     if (value == null || value < 0) return '';
     if (value >= 1000000) {
@@ -267,9 +273,7 @@ class _YoutubeNowPlaying extends StatelessWidget {
       if (youtube.viewCount != null)
         '${_formatCount(youtube.viewCount)} views',
       if (youtube.publishedAt != null)
-        DateTime.tryParse(
-          youtube.publishedAt!,
-        )?.toLocal().toString().split(' ').first,
+        _formatPublishedAt(youtube.publishedAt),
     ].whereType<String>().toList();
 
     return Column(
