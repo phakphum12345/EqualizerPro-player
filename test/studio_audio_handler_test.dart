@@ -79,5 +79,19 @@ void main() {
         expect(state.processingState, AudioProcessingState.idle);
       },
     );
+
+    test('forwards stop to the registered local playback callback', () async {
+      final handler = EqualizerAudioHandler();
+      var stopCount = 0;
+      handler.onStop = () async {
+        stopCount++;
+      };
+
+      await handler.stop();
+
+      expect(stopCount, 1);
+      expect((await handler.playbackState.first).processingState,
+          AudioProcessingState.idle);
+    });
   });
 }
