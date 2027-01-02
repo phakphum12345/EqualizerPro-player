@@ -80,7 +80,9 @@ class YoutubePlaybackController extends ChangeNotifier
   void setQueue(List<String> ids, List<String> titles, int index) {
     queueIds = List.unmodifiable(ids);
     queueTitles = List.unmodifiable(titles);
-    queueIndex = ids.isEmpty ? -1 : index.clamp(0, ids.length - 1).toInt();
+    queueIndex = ids.isEmpty || index < 0
+        ? -1
+        : index.clamp(0, ids.length - 1).toInt();
   }
 
   void toggleShuffle() {
@@ -91,13 +93,14 @@ class YoutubePlaybackController extends ChangeNotifier
   Future<void> togglePlayPause() async {
     final player = _playerController;
     if (player == null) return;
-    if (isPlaying) {
-      await player.pauseVideo();
-    } else {
+    final shouldPlay = !isPlaying;
+    if (shouldPlay) {
       await player.playVideo();
+    } else {
+      await player.pauseVideo();
     }
     if (!identical(player, _playerController)) return;
-    isPlaying = !isPlaying;
+    isPlaying = shouldPlay;
     notifyListeners();
   }
 
