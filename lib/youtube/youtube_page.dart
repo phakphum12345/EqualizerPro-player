@@ -549,7 +549,6 @@ class _YoutubePageState extends State<YoutubePage> {
     }
   }
 
-  @override
   String _formatDuration(int? seconds) {
     if (seconds == null || seconds <= 0) return '';
     final h = seconds ~/ 3600;
@@ -669,6 +668,7 @@ class _YoutubePageState extends State<YoutubePage> {
     );
   }
 
+  @override
   Widget build(BuildContext context) {
     final playlist = _selected;
     final audioEnabled = context.watch<StudioController>().audioEnabled;
