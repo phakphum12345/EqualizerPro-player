@@ -267,7 +267,9 @@ class _YoutubeNowPlaying extends StatelessWidget {
       if (youtube.viewCount != null)
         '${_formatCount(youtube.viewCount)} views',
       if (youtube.publishedAt != null)
-        DateTime.tryParse(youtube.publishedAt!)?.toLocal().toString().split(' ').first,
+        DateTime.tryParse(
+          youtube.publishedAt!,
+        )?.toLocal().toString().split(' ').first,
     ].whereType<String>().toList();
 
     return Column(
