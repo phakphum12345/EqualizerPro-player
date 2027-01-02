@@ -268,12 +268,9 @@ class _YoutubeNowPlaying extends StatelessWidget {
     if (player == null) return const SizedBox.shrink();
 
     final metrics = [
-      if (youtube.likeCount != null)
-        '${_formatCount(youtube.likeCount)} likes',
-      if (youtube.viewCount != null)
-        '${_formatCount(youtube.viewCount)} views',
-      if (youtube.publishedAt != null)
-        _formatPublishedAt(youtube.publishedAt),
+      if (youtube.likeCount != null) '${_formatCount(youtube.likeCount)} likes',
+      if (youtube.viewCount != null) '${_formatCount(youtube.viewCount)} views',
+      if (youtube.publishedAt != null) _formatPublishedAt(youtube.publishedAt),
     ].whereType<String>().toList();
 
     return Column(
@@ -381,9 +378,7 @@ class _YoutubeNowPlaying extends StatelessWidget {
             IconButton(
               tooltip: 'Open video on YouTube',
               onPressed: () => launchUrl(
-                Uri.parse(
-                  'https://www.youtube.com/watch?v=${youtube.videoId}',
-                ),
+                Uri.parse('https://www.youtube.com/watch?v=${youtube.videoId}'),
                 mode: LaunchMode.externalApplication,
               ),
               icon: const Icon(Icons.thumb_up_alt_outlined),
@@ -393,8 +388,7 @@ class _YoutubeNowPlaying extends StatelessWidget {
               onPressed: () async {
                 await Clipboard.setData(
                   ClipboardData(
-                    text:
-                        'https://www.youtube.com/watch?v=${youtube.videoId}',
+                    text: 'https://www.youtube.com/watch?v=${youtube.videoId}',
                   ),
                 );
                 if (context.mounted) {
