@@ -29,14 +29,14 @@ void main() {
   test(
     'stop resets local playback state without requiring a live engine',
     () async {
-    final controller = StudioController(audioEnabled: false)
-      ..isPlaying = true
-      ..position = const Duration(seconds: 37);
+      final controller = StudioController(audioEnabled: false)
+        ..isPlaying = true
+        ..position = const Duration(seconds: 37);
 
-    await controller.stopPlayback();
+      await controller.stopPlayback();
 
-    expect(controller.isPlaying, isFalse);
-    expect(controller.position, Duration.zero);
+      expect(controller.isPlaying, isFalse);
+      expect(controller.position, Duration.zero);
       controller.dispose();
     },
   );
