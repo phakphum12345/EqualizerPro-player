@@ -267,16 +267,6 @@ class _YoutubePageState extends State<YoutubePage> {
     return 'just now';
   }
 
-  String _videoSubtitle(YoutubeVideoMetadata video) {
-    final parts = <String>[video.channelTitle];
-    if (video.viewCount != null) {
-      parts.add('${_formatViewCount(video.viewCount!)} views');
-    }
-    final age = _publishedAge(video.publishedAt);
-    if (age.isNotEmpty) parts.add(age);
-    return parts.where((part) => part.isNotEmpty).join(' · ');
-  }
-
   String? _playlistIdFromInput(String raw) {
     final value = raw.trim();
     bool isValid(String candidate) {
@@ -591,8 +581,8 @@ class _YoutubePageState extends State<YoutubePage> {
     final published = _formatPublishedAt(video.publishedAt);
     final details = [
       video.channelTitle,
-      if (views != null) views,
-      if (published != null) published,
+      ?views,
+      ?published,
     ].where((value) => value.isNotEmpty).join(' • ');
 
     return Padding(
@@ -714,14 +704,8 @@ class _YoutubePageState extends State<YoutubePage> {
                 if (value == 'save') _addSearchResult(video);
               },
               itemBuilder: (_) => const [
-                PopupMenuItem(
-                  value: 'open',
-                  child: Text('Open on YouTube'),
-                ),
-                PopupMenuItem(
-                  value: 'save',
-                  child: Text('Add to playlist'),
-                ),
+                PopupMenuItem(value: 'open', child: Text('Open on YouTube')),
+                PopupMenuItem(value: 'save', child: Text('Add to playlist')),
               ],
             ),
           ],
