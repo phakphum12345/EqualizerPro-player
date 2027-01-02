@@ -199,6 +199,7 @@ class _YoutubePageState extends State<YoutubePage> {
     String channelTitle,
   ) async {
     final studio = context.read<StudioController>();
+    studio.selectTab(0);
     if (studio.isPlaying) {
       await studio.togglePlayback();
     }
@@ -208,7 +209,6 @@ class _YoutubePageState extends State<YoutubePage> {
       title: title,
       channelTitle: channelTitle,
     );
-    studio.selectTab(0);
   }
 
   Future<void> _addSearchResult(YoutubeVideoMetadata video) async {
