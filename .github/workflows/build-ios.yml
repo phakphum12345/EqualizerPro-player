@@ -37,7 +37,7 @@ on:
       - pubspec.lock
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: equalizer-pro-flutter-${{ github.ref }}
@@ -58,25 +58,7 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v5
         with:
-          ref: ${{ github.head_ref || github.ref }}
-          persist-credentials: true
-
-      - name: Generate launcher icon assets
-        if: github.event_name == 'pull_request'
-        shell: bash
-        run: |
-          set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y inkscape
-          python -m pip install --user pillow
-          python tool/generate_app_icons.py
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/branding/app_icon.png android/app/src/main/res ios/Runner/Assets.xcassets/AppIcon.appiconset web/favicon.png web/icons
-          if ! git diff --cached --quiet; then
-            git commit -m "brand: generate unified app launcher assets"
-            git push origin "HEAD:${GITHUB_HEAD_REF}"
-          fi
+          persist-credentials: false
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
