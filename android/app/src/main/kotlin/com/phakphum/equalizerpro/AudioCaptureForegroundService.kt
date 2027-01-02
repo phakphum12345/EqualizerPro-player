@@ -230,9 +230,9 @@ class AudioCaptureForegroundService : Service() {
     ) {
         running = false
         val manager = audioManager
-        val callback = audioDeviceCallback
-        if (manager != null && callback != null) {
-            manager.unregisterAudioDeviceCallback(callback)
+        val routeCallback = audioDeviceCallback
+        if (manager != null && routeCallback != null) {
+            manager.unregisterAudioDeviceCallback(routeCallback)
         }
         audioManager = null
         audioDeviceCallback = null
@@ -252,9 +252,9 @@ class AudioCaptureForegroundService : Service() {
         pcmQueue.clear()
 
         val currentProjection = projection
-        val callback = projectionCallback
-        if (currentProjection != null && callback != null) {
-            currentProjection.unregisterCallback(callback)
+        val currentProjectionCallback = projectionCallback
+        if (currentProjection != null && currentProjectionCallback != null) {
+            currentProjection.unregisterCallback(currentProjectionCallback)
         }
         projectionCallback = null
         projection = null
