@@ -11,6 +11,9 @@ class YoutubeVideoMetadata {
     this.thumbnailUrl,
     this.publishedAt,
     this.viewCount,
+    this.channelId,
+    this.channelThumbnailUrl,
+    this.durationSeconds,
   });
 
   final String videoId;
@@ -20,6 +23,9 @@ class YoutubeVideoMetadata {
   final String? thumbnailUrl;
   final String? publishedAt;
   final int? viewCount;
+  final String? channelId;
+  final String? channelThumbnailUrl;
+  final int? durationSeconds;
 
   factory YoutubeVideoMetadata.fromJson(Map<String, dynamic> json) {
     final videoId = json['videoId'];
@@ -52,6 +58,9 @@ class YoutubeVideoMetadata {
       thumbnailUrl: thumbnailUrl,
       publishedAt: json['publishedAt'] as String?,
       viewCount: viewCount,
+      channelId: json['channelId'] as String?,
+      channelThumbnailUrl: json['channelThumbnailUrl'] as String?,
+      durationSeconds: (json['durationSeconds'] as num?)?.toInt(),
     );
   }
 }
@@ -119,6 +128,9 @@ class YoutubeMetadataApi {
             (uri.scheme == 'http' &&
                 (uri.host == 'localhost' || uri.host == '127.0.0.1')));
   }
+
+  Future<YoutubeMetadataPage> feed({String region = 'TH', String? pageToken}) =>
+      _get('/v1/youtube/feed', {'region': region, 'pageToken': ?pageToken});
 
   Future<YoutubeMetadataPage> search(String query, {String? pageToken}) =>
       _get('/v1/youtube/search', {'q': query.trim(), 'pageToken': ?pageToken});
