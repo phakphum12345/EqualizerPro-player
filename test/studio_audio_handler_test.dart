@@ -90,8 +90,10 @@ void main() {
       await handler.stop();
 
       expect(stopCount, 1);
-      expect((await handler.playbackState.first).processingState,
-          AudioProcessingState.idle);
+      expect(
+        (await handler.playbackState.first).processingState,
+        AudioProcessingState.idle,
+      );
     });
   });
 }
