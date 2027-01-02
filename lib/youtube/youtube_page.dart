@@ -240,13 +240,6 @@ class _YoutubePageState extends State<YoutubePage> {
     }
   }
 
-  String _compactCount(double value) {
-    final formatted = value.toStringAsFixed(1);
-    return formatted.endsWith('.0')
-        ? formatted.substring(0, formatted.length - 2)
-        : formatted;
-  }
-
   String? _playlistIdFromInput(String raw) {
     final value = raw.trim();
     bool isValid(String candidate) {
@@ -591,7 +584,7 @@ class _YoutubePageState extends State<YoutubePage> {
                         Image.network(
                           video.thumbnailUrl!,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => const ColoredBox(
+                          errorBuilder: (_, _, _) => const ColoredBox(
                             color: Color(0xFF222630),
                             child: Icon(Icons.ondemand_video),
                           ),
