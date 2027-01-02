@@ -16,6 +16,7 @@ type VideoItem = {
   title: string;
   channelTitle: string;
   publishedAt?: string;
+  viewCount?: number;
   thumbnails: Record<string, YouTubeThumbnail>;
   watchUrl: string;
 };
@@ -168,8 +169,33 @@ export default {
             { part: "snippet", type: "video", q: query, maxResults: String(maxResults), ...(pageToken ? { pageToken } : {}) },
             env,
           );
+          const items = (payload.items ?? [])
+            .map(mapVideo)
+            .filter((item): item is VideoItem => item !== null);
+          const viewCounts = new Map<string, number>();
+          if (items.length > 0) {
+            try {
+              const statistics = await youtubeGet<{
+                items?: Array<{ id?: string; statistics?: { viewCount?: string } }>;
+              }>("videos", {
+                part: "statistics",
+                id: items.map((item) => item.videoId).join(","),
+              }, env);
+              for (const video of statistics.items ?? []) {
+                const count = Number(video.statistics?.viewCount);
+                if (video.id && Number.isSafeInteger(count) && count >= 0) {
+                  viewCounts.set(video.id, count);
+                }
+              }
+            } catch {
+              // Search results remain useful when optional statistics are unavailable.
+            }
+          }
           return {
-            items: (payload.items ?? []).map(mapVideo).filter((item): item is VideoItem => item !== null),
+            items: items.map((item) => ({
+              ...item,
+              ...(viewCounts.has(item.videoId) ? { viewCount: viewCounts.get(item.videoId) } : {}),
+            })),
             ...(payload.nextPageToken ? { nextPageToken: payload.nextPageToken } : {}),
           };
         });

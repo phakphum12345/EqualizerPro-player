@@ -30,6 +30,7 @@ class _YoutubePageState extends State<YoutubePage> {
   String? _searchNextPageToken;
   String? _searchError;
   bool _searching = false;
+  int _searchGeneration = 0;
   bool _importing = false;
 
   List<YoutubePlaylist> _playlists = const [];
@@ -52,6 +53,7 @@ class _YoutubePageState extends State<YoutubePage> {
     _linkController.dispose();
     _nameController.dispose();
     _searchController.dispose();
+    _searchGeneration += 1;
     _metadataApi.close();
     super.dispose();
   }
@@ -93,9 +95,11 @@ class _YoutubePageState extends State<YoutubePage> {
   }
 
   Future<void> _search({bool loadMore = false}) async {
+    final generation = ++_searchGeneration;
     final query = _searchController.text.trim();
     if (!_metadataApi.isConfigured) {
       setState(() {
+        _searching = false;
         _searchError =
             'Search is not configured. Set YOUTUBE_API_BASE_URL to your deployed metadata Worker URL.';
       });
@@ -103,6 +107,7 @@ class _YoutubePageState extends State<YoutubePage> {
     }
     if (query.length < 2) {
       setState(() {
+        _searching = false;
         _searchError = 'Enter at least two characters to search.';
       });
       return;
@@ -120,7 +125,7 @@ class _YoutubePageState extends State<YoutubePage> {
         query,
         pageToken: loadMore ? _searchNextPageToken : null,
       );
-      if (!mounted) return;
+      if (!mounted || generation != _searchGeneration) return;
       setState(() {
         final seen = _searchResults.map((item) => item.videoId).toSet();
         _searchResults = [
@@ -130,12 +135,12 @@ class _YoutubePageState extends State<YoutubePage> {
         _searchNextPageToken = page.nextPageToken;
       });
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted || generation != _searchGeneration) return;
       setState(() {
         _searchError = error.toString();
       });
     } finally {
-      if (mounted) {
+      if (mounted && generation == _searchGeneration) {
         setState(() => _searching = false);
       }
     }
@@ -184,6 +189,43 @@ class _YoutubePageState extends State<YoutubePage> {
         _error = 'Could not save video: $error';
       });
     }
+  }
+
+  String _compactCount(double value) {
+    final formatted = value.toStringAsFixed(1);
+    return formatted.endsWith('.0')
+        ? formatted.substring(0, formatted.length - 2)
+        : formatted;
+  }
+
+  String _formatViewCount(int count) {
+    if (count >= 1000000000) return '${_compactCount(count / 1000000000)}B';
+    if (count >= 1000000) return '${_compactCount(count / 1000000)}M';
+    if (count >= 1000) return '${_compactCount(count / 1000)}K';
+    return count.toString();
+  }
+
+  String _publishedAge(String? value) {
+    final publishedAt = DateTime.tryParse(value ?? '');
+    if (publishedAt == null) return '';
+    final age = DateTime.now().toUtc().difference(publishedAt.toUtc());
+    if (age.isNegative) return 'Scheduled';
+    if (age.inDays >= 365) return '${age.inDays ~/ 365}y ago';
+    if (age.inDays >= 30) return '${age.inDays ~/ 30}mo ago';
+    if (age.inDays >= 1) return '${age.inDays}d ago';
+    if (age.inHours >= 1) return '${age.inHours}h ago';
+    if (age.inMinutes >= 1) return '${age.inMinutes}m ago';
+    return 'just now';
+  }
+
+  String _videoSubtitle(YoutubeVideoMetadata video) {
+    final parts = <String>[video.channelTitle];
+    if (video.viewCount != null) {
+      parts.add('${_formatViewCount(video.viewCount!)} views');
+    }
+    final age = _publishedAge(video.publishedAt);
+    if (age.isNotEmpty) parts.add(age);
+    return parts.where((part) => part.isNotEmpty).join(' · ');
   }
 
   String? _playlistIdFromInput(String raw) {
@@ -570,7 +612,7 @@ class _YoutubePageState extends State<YoutubePage> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    subtitle: Text(video.channelTitle),
+                    subtitle: Text(_videoSubtitle(video)),
                     onTap: () => _playVideo(
                       video.videoId,
                       video.title,

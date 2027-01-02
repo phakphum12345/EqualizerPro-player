@@ -10,6 +10,7 @@ class YoutubeVideoMetadata {
     required this.watchUrl,
     this.thumbnailUrl,
     this.publishedAt,
+    this.viewCount,
   });
 
   final String videoId;
@@ -18,6 +19,7 @@ class YoutubeVideoMetadata {
   final String watchUrl;
   final String? thumbnailUrl;
   final String? publishedAt;
+  final int? viewCount;
 
   factory YoutubeVideoMetadata.fromJson(Map<String, dynamic> json) {
     final videoId = json['videoId'];
@@ -25,6 +27,10 @@ class YoutubeVideoMetadata {
         !RegExp(r'^[A-Za-z0-9_-]{11}$').hasMatch(videoId)) {
       throw const FormatException('Invalid YouTube video metadata ID.');
     }
+    final rawViewCount = json['viewCount'];
+    final viewCount = rawViewCount is num
+        ? rawViewCount.toInt()
+        : int.tryParse(rawViewCount?.toString() ?? '');
     final thumbnails = json['thumbnails'];
     String? thumbnailUrl;
     if (thumbnails is Map<String, dynamic>) {
@@ -45,6 +51,7 @@ class YoutubeVideoMetadata {
           'https://www.youtube.com/watch?v=$videoId',
       thumbnailUrl: thumbnailUrl,
       publishedAt: json['publishedAt'] as String?,
+      viewCount: viewCount,
     );
   }
 }
