@@ -12,6 +12,7 @@ import '../../studio/studio_controller.dart';
 import '../../studio/studio_pages.dart';
 import '../../studio/studio_models.dart';
 import '../../studio/studio_painters.dart';
+import '../../youtube/youtube_page.dart';
 import '../../youtube/youtube_playback_controller.dart';
 
 // Responsive landing hub for the four primary destinations and quick actions.
@@ -201,18 +202,74 @@ class MusicLibraryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 960),
-          child: const Column(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final sideHeight = (MediaQuery.sizeOf(context).height - 150).clamp(520.0, 920.0);
+        if (constraints.maxWidth >= 1080) {
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Expanded(child: SingleChildScrollView(child: PlayerPanel())),
+                const SizedBox(width: 16),
+                SizedBox(width: 430, height: sideHeight, child: const _SideTabs()),
+              ],
+            ),
+          );
+        }
+        return SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
+          child: Column(
             children: [
-              PlayerPanel(),
-              SizedBox(height: 14),
-              UnifiedPlaylistPanel(),
+              const PlayerPanel(),
+              const SizedBox(height: 14),
+              SizedBox(height: 640, child: const _SideTabs()),
             ],
           ),
+        );
+      },
+    );
+  }
+}
+
+class _SideTabs extends StatelessWidget {
+  const _SideTabs();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFF0B0B16),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: const DefaultTabController(
+        length: 2,
+        child: Column(
+          children: [
+            TabBar(
+              indicatorColor: Color(0xFF8B5CF6),
+              labelColor: Colors.white,
+              unselectedLabelColor: Colors.white54,
+              tabs: [
+                Tab(icon: Icon(Icons.ondemand_video_rounded), text: '??????'),
+                Tab(icon: Icon(Icons.music_note_rounded), text: '????'),
+              ],
+            ),
+            Expanded(
+              child: TabBarView(
+                children: [
+                  YoutubePage(),
+                  SingleChildScrollView(
+                    padding: EdgeInsets.all(14),
+                    child: UnifiedPlaylistPanel(),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
