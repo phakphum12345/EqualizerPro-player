@@ -20,6 +20,7 @@ class YoutubePlaybackController extends ChangeNotifier
 
   final YoutubePlayerControllerFactory _playerFactory;
   YoutubePlayerController? _playerController;
+  int _playRequestGeneration = 0;
   String? videoId;
   String? title;
   String? channelTitle;
@@ -49,10 +50,26 @@ class YoutubePlaybackController extends ChangeNotifier
     required String title,
     required String channelTitle,
   }) async {
+    // A newer selection or clear() invalidates any in-flight player teardown.
+    final requestGeneration = ++_playRequestGeneration;
     final previous = _playerController;
     _playerController = null;
-    if (previous != null) await previous.close();
-    _playerController = _playerFactory(videoId);
+    isPlaying = false;
+    if (previous != null) {
+      try {
+        await previous.close();
+      } catch (_) {
+        // A failed teardown must not prevent selecting the next video.
+      }
+    }
+    if (requestGeneration != _playRequestGeneration) return;
+
+    final next = _playerFactory(videoId);
+    if (requestGeneration != _playRequestGeneration) {
+      await next.close();
+      return;
+    }
+    _playerController = next;
     this.videoId = videoId;
     this.title = title;
     this.channelTitle = channelTitle;
@@ -61,9 +78,9 @@ class YoutubePlaybackController extends ChangeNotifier
   }
 
   void setQueue(List<String> ids, List<String> titles, int index) {
-    queueIds = ids;
-    queueTitles = titles;
-    queueIndex = index;
+    queueIds = List.unmodifiable(ids);
+    queueTitles = List.unmodifiable(titles);
+    queueIndex = ids.isEmpty ? -1 : index.clamp(0, ids.length - 1);
   }
 
   void toggleShuffle() {
@@ -79,6 +96,7 @@ class YoutubePlaybackController extends ChangeNotifier
     } else {
       await player.playVideo();
     }
+    if (!identical(player, _playerController)) return;
     isPlaying = !isPlaying;
     notifyListeners();
   }
@@ -88,7 +106,7 @@ class YoutubePlaybackController extends ChangeNotifier
   Future<void> playPrevious() => _playOffset(-1);
 
   Future<void> _playOffset(int offset) async {
-    if (queueIds.isEmpty) return;
+    if (queueIds.isEmpty || queueTitles.length != queueIds.length) return;
     final next = shuffle
         ? math.Random().nextInt(queueIds.length)
         : (queueIndex + offset) % queueIds.length;
@@ -106,11 +124,13 @@ class YoutubePlaybackController extends ChangeNotifier
   }
 
   void clear() {
+    ++_playRequestGeneration;
     final previous = _playerController;
     _playerController = null;
     videoId = null;
     title = null;
     channelTitle = null;
+    isPlaying = false;
     if (previous != null) unawaited(previous.close());
     notifyListeners();
   }
@@ -132,6 +152,7 @@ class YoutubePlaybackController extends ChangeNotifier
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    ++_playRequestGeneration;
     final player = _playerController;
     _playerController = null;
     if (player != null) unawaited(player.close());
