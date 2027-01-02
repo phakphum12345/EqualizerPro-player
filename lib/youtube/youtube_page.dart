@@ -31,6 +31,10 @@ class _YoutubePageState extends State<YoutubePage> {
   String? _searchError;
   bool _searching = false;
   int _searchGeneration = 0;
+  List<YoutubeVideoMetadata> _feed = const [];
+  String? _feedNextPageToken;
+  String? _feedError;
+  bool _feedLoading = false;
   bool _importing = false;
 
   List<YoutubePlaylist> _playlists = const [];
@@ -46,6 +50,7 @@ class _YoutubePageState extends State<YoutubePage> {
   void initState() {
     super.initState();
     unawaited(_load());
+    unawaited(_loadFeed());
   }
 
   @override
@@ -91,6 +96,48 @@ class _YoutubePageState extends State<YoutubePage> {
     final data = await Clipboard.getData(Clipboard.kTextPlain);
     if (mounted) {
       _linkController.text = data?.text?.trim() ?? '';
+    }
+  }
+
+  Future<void> _loadFeed({bool loadMore = false}) async {
+    if (_feedLoading) return;
+    if (!_metadataApi.isConfigured) {
+      setState(() {
+        _feedError =
+            'Feed is not configured. Set YOUTUBE_API_BASE_URL to your deployed metadata Worker URL.';
+      });
+      return;
+    }
+    setState(() {
+      _feedLoading = true;
+      _feedError = null;
+      if (!loadMore) {
+        _feed = const [];
+        _feedNextPageToken = null;
+      }
+    });
+    try {
+      final page = await _metadataApi.feed(
+        pageToken: loadMore ? _feedNextPageToken : null,
+      );
+      if (!mounted) return;
+      setState(() {
+        final seen = _feed.map((item) => item.videoId).toSet();
+        _feed = [
+          if (loadMore) ..._feed,
+          ...page.items.where((item) => seen.add(item.videoId)),
+        ];
+        _feedNextPageToken = page.nextPageToken;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _feedError = error.toString();
+      });
+    } finally {
+      if (mounted) {
+        setState(() => _feedLoading = false);
+      }
     }
   }
 
@@ -503,6 +550,113 @@ class _YoutubePageState extends State<YoutubePage> {
   }
 
   @override
+  String _formatDuration(int? seconds) {
+    if (seconds == null || seconds <= 0) return '';
+    final h = seconds ~/ 3600;
+    final m = (seconds % 3600) ~/ 60;
+    final s = seconds % 60;
+    final mm = h > 0 ? m.toString().padLeft(2, '0') : '$m';
+    final ss = s.toString().padLeft(2, '0');
+    return h > 0 ? '$h:$mm:$ss' : '$mm:$ss';
+  }
+
+  Widget _feedCard(YoutubeVideoMetadata video) {
+    final duration = _formatDuration(video.durationSeconds);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: InkWell(
+        onTap: () => _playVideo(video.videoId, video.title, video.channelTitle),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Stack(
+                children: [
+                  AspectRatio(
+                    aspectRatio: 16 / 9,
+                    child: video.thumbnailUrl == null
+                        ? const ColoredBox(
+                            color: Color(0xFF222222),
+                            child: Icon(Icons.ondemand_video, size: 48),
+                          )
+                        : Image.network(
+                            video.thumbnailUrl!,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) =>
+                                const ColoredBox(
+                                  color: Color(0xFF222222),
+                                  child: Icon(Icons.ondemand_video, size: 48),
+                                ),
+                          ),
+                  ),
+                  if (duration.isNotEmpty)
+                    Positioned(
+                      right: 8,
+                      bottom: 8,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: Colors.black87,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          duration,
+                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CircleAvatar(
+                  radius: 18,
+                  backgroundImage: video.channelThumbnailUrl == null
+                      ? null
+                      : NetworkImage(video.channelThumbnailUrl!),
+                  child: video.channelThumbnailUrl == null
+                      ? const Icon(Icons.person, size: 18)
+                      : null,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        video.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        _videoSubtitle(video),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Colors.grey, fontSize: 13),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Add to playlist',
+                  onPressed: () => _addSearchResult(video),
+                  icon: const Icon(Icons.playlist_add),
+                ),
+       
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget build(BuildContext context) {
     final playlist = _selected;
     final audioEnabled = context.watch<StudioController>().audioEnabled;
@@ -554,6 +708,92 @@ class _YoutubePageState extends State<YoutubePage> {
           const YoutubeChannelPanel(),
           const SizedBox(height: 14),
           const UnifiedPlaylistPanel(),
+          const SizedBox(height: 14),
+          _Panel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Home feed',
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Refresh feed',
+                      onPressed: _feedLoading ? null : () => _loadFeed(),
+                      icon: const Icon(Icons.refresh),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                if (_feedError != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      _feedError!,
+                      style: const TextStyle(color: Colors.orangeAccent),
+                    ),
+                  ),
+                if (_feedLoading && _feed.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
+                for (final video in _feed) _feedCard(video),
+                if (_feedNextPageToken != null)
+                  OutlinedButton(
+                    onPressed: _feedLoading ? null : () => _loadFeed(loadMore: true),
+                    child: Text(_feedLoading ? 'Loading...' : 'Load more videos'),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          _Panel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Home feed',
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Refresh feed',
+                      onPressed: _feedLoading ? null : () => _loadFeed(),
+                      icon: const Icon(Icons.refresh),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                if (_feedError != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      _feedError!,
+                      style: const TextStyle(color: Colors.orangeAccent),
+                    ),
+                  ),
+                if (_feedLoading && _feed.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
+                for (final video in _feed) _feedCard(video),
+                if (_feedNextPageToken != null)
+                  OutlinedButton(
+                    onPressed: _feedLoading ? null : () => _loadFeed(loadMore: true),
+                    child: Text(_feedLoading ? 'Loading...' : 'Load more videos'),
+                  ),
+              ],
+            ),
+          ),
           const SizedBox(height: 14),
           _Panel(
             child: Column(
