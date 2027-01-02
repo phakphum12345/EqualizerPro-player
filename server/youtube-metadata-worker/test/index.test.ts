@@ -18,17 +18,22 @@ describe("YouTube metadata worker", () => {
   beforeEach(() => vi.restoreAllMocks());
 
   it("returns search metadata and preserves the next page token", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({
-      items: [{
-        id: { videoId: "abcdefghijk" },
-        snippet: {
-          title: "Test track",
-          channelTitle: "Test artist",
-          thumbnails: { medium: { url: "https://img.example.test/thumb.jpg" } },
-        },
-      }],
-      nextPageToken: "next_page",
-    }), { status: 200 }));
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        items: [{
+          id: { videoId: "abcdefghijk" },
+          snippet: {
+            title: "Test track",
+            channelTitle: "Test artist",
+            publishedAt: "2026-12-01T00:00:00Z",
+            thumbnails: { medium: { url: "https://img.example.test/thumb.jpg" } },
+          },
+        }],
+        nextPageToken: "next_page",
+      }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        items: [{ id: "abcdefghijk", statistics: { viewCount: "12345" } }],
+      }), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
 
     const response = await worker.fetch(
@@ -45,9 +50,14 @@ describe("YouTube metadata worker", () => {
       title: "Test track",
       channelTitle: "Test artist",
       watchUrl: "https://www.youtube.com/watch?v=abcdefghijk",
+      publishedAt: "2026-12-01T00:00:00Z",
+      viewCount: 12345,
     });
     expect(body.nextPageToken).toBe("next_page");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(String(fetchMock.mock.calls[0]?.[0])).toContain("key=test-key");
+    expect(String(fetchMock.mock.calls[1]?.[0])).toContain("part=statistics");
+    expect(String(fetchMock.mock.calls[1]?.[0])).toContain("id=abcdefghijk");
   });
 
   it("rejects unapproved origins before contacting YouTube", async () => {
