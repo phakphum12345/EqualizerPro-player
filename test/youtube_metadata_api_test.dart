@@ -110,47 +110,47 @@ void main() {
     test(
       'requests the Thai home feed and maps channel and duration metadata',
       () async {
-      late Uri requestedUri;
-      final api = YoutubeMetadataApi(
-        client: MockClient((request) async {
-          requestedUri = request.url;
-          return http.Response(
-            jsonEncode({
-              'items': [
-                {
-                  'videoId': 'abcdefghijk',
-                  'title': 'Popular track',
-                  'channelTitle': 'Popular artist',
-                  'channelId': 'UCabcdefghij',
-                  'channelThumbnailUrl': 'https://img.example.test/channel.jpg',
-                  'durationSeconds': 185,
-                  'watchUrl': 'https://www.youtube.com/watch?v=abcdefghijk',
-                  'thumbnails': {
-                    'medium': {'url': 'https://img.example.test/feed.jpg'},
+        late Uri requestedUri;
+        final api = YoutubeMetadataApi(
+          client: MockClient((request) async {
+            requestedUri = request.url;
+            return http.Response(
+              jsonEncode({
+                'items': [
+                  {
+                    'videoId': 'abcdefghijk',
+                    'title': 'Popular track',
+                    'channelTitle': 'Popular artist',
+                    'channelId': 'UCabcdefghij',
+                    'channelThumbnailUrl': 'https://img.example.test/channel.jpg',
+                    'durationSeconds': 185,
+                    'watchUrl': 'https://www.youtube.com/watch?v=abcdefghijk',
+                    'thumbnails': {
+                      'medium': {'url': 'https://img.example.test/feed.jpg'},
+                    },
                   },
-                },
-              ],
-              'nextPageToken': 'feed-next',
-            }),
-            200,
-          );
-        }),
-        baseUrl: 'https://api.example.test',
-      );
-
-      final page = await api.feed(region: 'TH', pageToken: 'feed-page');
-
-      expect(requestedUri.path, '/v1/youtube/feed');
-      expect(requestedUri.queryParameters['region'], 'TH');
-      expect(requestedUri.queryParameters['pageToken'], 'feed-page');
-      expect(page.items.single.videoId, 'abcdefghijk');
-      expect(page.items.single.channelId, 'UCabcdefghij');
-      expect(
-        page.items.single.channelThumbnailUrl,
-        'https://img.example.test/channel.jpg',
-      );
-      expect(page.items.single.durationSeconds, 185);
-      expect(page.nextPageToken, 'feed-next');
+                ],
+                'nextPageToken': 'feed-next',
+              }),
+              200,
+            );
+          }),
+          baseUrl: 'https://api.example.test',
+        );
+  
+        final page = await api.feed(region: 'TH', pageToken: 'feed-page');
+  
+        expect(requestedUri.path, '/v1/youtube/feed');
+        expect(requestedUri.queryParameters['region'], 'TH');
+        expect(requestedUri.queryParameters['pageToken'], 'feed-page');
+        expect(page.items.single.videoId, 'abcdefghijk');
+        expect(page.items.single.channelId, 'UCabcdefghij');
+        expect(
+          page.items.single.channelThumbnailUrl,
+          'https://img.example.test/channel.jpg',
+        );
+        expect(page.items.single.durationSeconds, 185);
+        expect(page.nextPageToken, 'feed-next');
       },
     );
   });
