@@ -129,18 +129,24 @@ function mapVideo(item: Record<string, any>): VideoItem | null {
   };
 }
 
-async function enrichItems(items: VideoItem[], env: Env): Promise<VideoItem[]> {
+async function enrichItems(
+  items: VideoItem[],
+  env: Env,
+  includeVideoDetails = true,
+): Promise<VideoItem[]> {
   if (items.length === 0) return items;
   const details = new Map<string, any>();
   const avatars = new Map<string, string>();
-  try {
-    const videos = await youtubeGet<{ items?: Array<Record<string, any>> }>(
-      "videos",
-      { part: "statistics,contentDetails", id: items.map((i) => i.videoId).join(",") },
-      env,
-    );
-    for (const v of videos.items ?? []) if (typeof v.id === "string") details.set(v.id, v);
-  } catch {}
+  if (includeVideoDetails) {
+    try {
+      const videos = await youtubeGet<{ items?: Array<Record<string, any>> }>(
+        "videos",
+        { part: "statistics,contentDetails", id: items.map((i) => i.videoId).join(",") },
+        env,
+      );
+      for (const v of videos.items ?? []) if (typeof v.id === "string") details.set(v.id, v);
+    } catch {}
+  }
   try {
     const channelIds = [...new Set(items.map((i) => i.channelId).filter(Boolean))];
     if (channelIds.length > 0) {
@@ -223,7 +229,7 @@ export default {
           );
           const items = (payload.items ?? []).map(mapVideo).filter((item): item is VideoItem => item !== null);
           return {
-            items: await enrichItems(items, env),
+            items: await enrichItems(items, env, false),
             ...(payload.nextPageToken ? { nextPageToken: payload.nextPageToken } : {}),
           };
         });
