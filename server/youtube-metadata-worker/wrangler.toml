@@ -4,11 +4,11 @@ compatibility_date = "2026-12-01"
 
 [[kv_namespaces]]
 binding = "RATE_LIMIT_KV"
-id = "REPLACE_WITH_RATE_LIMIT_KV_NAMESPACE_ID"
+id = "9104f642dcc7446b98e70de05aa291f5"
 
 [[kv_namespaces]]
 binding = "RESPONSE_CACHE"
-id = "REPLACE_WITH_RESPONSE_CACHE_KV_NAMESPACE_ID"
+id = "fa625ab2503e470aa732af000fec738c"
 
 [vars]
 ALLOWED_ORIGINS = "https://phakphum12345.github.io"

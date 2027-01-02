@@ -46,3 +46,5 @@ app.*.map.json
 /android/build/
 oracleJdk-26/
 *.jdk
+
+node_modules/
