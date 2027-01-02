@@ -53,6 +53,8 @@ class AudioCaptureForegroundService : Service() {
 
     @Volatile
     private var running = false
+    @Volatile
+    private var captureSession = 0L
     private var projection: MediaProjection? = null
     private var projectionCallback: MediaProjection.Callback? = null
     private var recorder: AudioRecord? = null
@@ -153,45 +155,58 @@ class AudioCaptureForegroundService : Service() {
             throw IllegalStateException("AudioRecord could not be initialized for playback capture.")
         }
 
+        pcmQueue.reopen()
         recorder = audioRecord
         audioRecord.startRecording()
+        captureSession += 1
+        val session = captureSession
         running = true
-        startDispatcher()
+        startDispatcher(session)
         registerAudioRouteMonitor()
         AudioCaptureEvents.emitState("capturing")
 
         readerThread = Thread({
             val buffer = ByteArray(4096)
             var readFailure: String? = null
-            while (running) {
-                val count = audioRecord.read(buffer, 0, buffer.size, AudioRecord.READ_BLOCKING)
-                if (count > 0) {
-                    val chunk = buffer.copyOf(count)
-                    pcmQueue.offerDroppingOldest(chunk)
-                } else if (count < 0) {
-                    readFailure = "AudioRecord read failed: $count"
-                    break
+            try {
+                while (running && captureSession == session) {
+                    val count = audioRecord.read(buffer, 0, buffer.size, AudioRecord.READ_BLOCKING)
+                    if (!running || captureSession != session) break
+                    if (count > 0) {
+                        val chunk = buffer.copyOf(count)
+                        pcmQueue.offerDroppingOldest(chunk)
+                    } else if (count < 0) {
+                        readFailure = "AudioRecord read failed: $count"
+                        break
+                    }
+                }
+            } catch (error: Exception) {
+                if (running && captureSession == session) {
+                    readFailure = error.message ?: "AudioRecord capture failed."
                 }
             }
             val failure = readFailure
-            if (failure != null) {
+            if (failure != null && running && captureSession == session) {
                 Handler(Looper.getMainLooper()).post {
-                    AudioCaptureEvents.emitState("error", failure)
-                    stopCapture("error")
-                    stopSelf()
+                    if (running && captureSession == session) {
+                        AudioCaptureEvents.emitState("error", failure)
+                        stopCapture("error")
+                        stopSelf()
+                    }
                 }
             }
         }, "EqualizerPro-PcmCapture").apply { start() }
     }
 
-    private fun startDispatcher() {
+    private fun startDispatcher(session: Long) {
         dispatchThread = Thread({
-            while (running || pcmQueue.isNotEmpty()) {
+            while (running && captureSession == session) {
                 val chunk = try {
                     pcmQueue.poll(100, TimeUnit.MILLISECONDS)
                 } catch (_: InterruptedException) {
                     null
                 } ?: continue
+                if (!running || captureSession != session) break
                 AudioCaptureEvents.emitPcm(chunk)
             }
         }, "EqualizerPro-PcmDispatch").apply { start() }
@@ -229,6 +244,8 @@ class AudioCaptureForegroundService : Service() {
         detail: String? = null,
     ) {
         running = false
+        captureSession += 1
+        pcmQueue.closeAndClear()
         val manager = audioManager
         val routeCallback = audioDeviceCallback
         if (manager != null && routeCallback != null) {
@@ -245,11 +262,14 @@ class AudioCaptureForegroundService : Service() {
             audioRecord.release()
         }
         recorder = null
-        readerThread?.interrupt()
+        val captureReader = readerThread
+        val pcmDispatcher = dispatchThread
         readerThread = null
-        dispatchThread?.interrupt()
         dispatchThread = null
-        pcmQueue.clear()
+        captureReader?.interrupt()
+        pcmDispatcher?.interrupt()
+        joinWorker(captureReader)
+        joinWorker(pcmDispatcher)
 
         val currentProjection = projection
         val currentProjectionCallback = projectionCallback
@@ -262,6 +282,15 @@ class AudioCaptureForegroundService : Service() {
 
         if (status != "revoked") AudioCaptureEvents.emitState(status, detail)
         stopForeground(STOP_FOREGROUND_REMOVE)
+    }
+
+    private fun joinWorker(thread: Thread?) {
+        if (thread == null || thread === Thread.currentThread()) return
+        try {
+            thread.join(500)
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+        }
     }
 
     private fun createNotificationChannel() {
