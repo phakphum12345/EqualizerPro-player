@@ -39,38 +39,39 @@ void main() {
   test(
     'automatically plays the next queued video exactly once on ended',
     () async {
-    final players = <_FakeYoutubePlayerController>[];
-    final controller = YoutubePlaybackController(
-      playerFactory: (_) {
-        final player = _FakeYoutubePlayerController();
-        players.add(player);
-        return player;
-      },
-    );
-
-    controller.setQueue(
-      ['video-1', 'video-2', 'video-3'],
-      ['One', 'Two', 'Three'],
-      0,
-    );
-    await controller.playVideo(
-      videoId: 'video-1',
-      title: 'One',
-      channelTitle: 'Channel',
-    );
-
-    players.first.emit(PlayerState.ended);
-    players.first.emit(PlayerState.ended);
-    await Future<void>.delayed(Duration.zero);
-
-    expect(controller.videoId, 'video-2');
-    expect(controller.queueIndex, 1);
-    expect(players, hasLength(2));
-    expect(players.first.closed, isTrue);
-
-    controller.clear();
-    controller.dispose();
-  });
+      final players = <_FakeYoutubePlayerController>[];
+      final controller = YoutubePlaybackController(
+        playerFactory: (_) {
+          final player = _FakeYoutubePlayerController();
+          players.add(player);
+          return player;
+        },
+      );
+  
+      controller.setQueue(
+        ['video-1', 'video-2', 'video-3'],
+        ['One', 'Two', 'Three'],
+        0,
+      );
+      await controller.playVideo(
+        videoId: 'video-1',
+        title: 'One',
+        channelTitle: 'Channel',
+      );
+  
+      players.first.emit(PlayerState.ended);
+      players.first.emit(PlayerState.ended);
+      await Future<void>.delayed(Duration.zero);
+  
+      expect(controller.videoId, 'video-2');
+      expect(controller.queueIndex, 1);
+      expect(players, hasLength(2));
+      expect(players.first.closed, isTrue);
+  
+      controller.clear();
+      controller.dispose();
+    },
+  );
 
   test('stops after the final queued video when repeat is off', () async {
     final fake = _FakeYoutubePlayerController();
