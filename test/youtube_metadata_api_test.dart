@@ -125,9 +125,9 @@ void main() {
                     'channelThumbnailUrl':
                         'https://img.example.test/channel.jpg',
                     'durationSeconds': 185,
-                'tags': ['thai music', 'live'],
-                'likeCount': 4321,
-                'subscriberCount': 123456,
+                    'tags': ['thai music', 'live'],
+                    'likeCount': 4321,
+                    'subscriberCount': 123456,
                     'watchUrl': 'https://www.youtube.com/watch?v=abcdefghijk',
                     'thumbnails': {
                       'medium': {'url': 'https://img.example.test/feed.jpg'},
