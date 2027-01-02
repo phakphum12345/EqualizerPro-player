@@ -86,7 +86,7 @@ class FiveBandEqualizerPanel extends StatelessWidget {
             ),
             if (youtubeActive)
               const Padding(
-                padding: EdgeInsets.only(bottom: 12),
+                padding: EdgeInsets.only(top: 8, bottom: 12),
                 child: Text(
                   'YouTube embedded audio is not available to the local DSP. '
                   'EQ controls are disabled for this source.',
