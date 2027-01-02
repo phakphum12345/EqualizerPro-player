@@ -168,4 +168,54 @@ describe("YouTube metadata worker", () => {
     expect(response.status).toBe(503);
     expect(await response.json()).toMatchObject({ error: "rate_limit_unavailable", retryable: true });
   });
+
+  it("returns the popular feed with channel avatar and duration metadata", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        items: [{
+          id: "abcdefghijk",
+          snippet: {
+            title: "Popular track",
+            channelTitle: "Popular artist",
+            channelId: "UCabcdefghij",
+            thumbnails: { medium: { url: "https://img.example.test/feed.jpg" } },
+          },
+          contentDetails: { duration: "PT3M5S" },
+          statistics: { viewCount: "98765" },
+        }],
+        nextPageToken: "feed-next",
+      }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        items: [{
+          id: "UCabcdefghij",
+          snippet: { thumbnails: { default: { url: "https://img.example.test/channel.jpg" } } },
+        }],
+      }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await worker.fetch(
+      new Request("https://worker.example.test/v1/youtube/feed?region=TH&pageToken=feed-page", {
+        headers: { origin: "https://app.example.test", "cf-connecting-ip": "192.0.2.5" },
+      }),
+      env as never,
+    );
+    const body = await response.json() as {
+      items: Array<Record<string, unknown>>;
+      nextPageToken: string;
+    };
+
+    expect(response.status).toBe(200);
+    expect(body.items[0]).toMatchObject({
+      videoId: "abcdefghijk",
+      title: "Popular track",
+      channelId: "UCabcdefghij",
+      channelThumbnailUrl: "https://img.example.test/channel.jpg",
+      viewCount: 98765,
+      durationSeconds: 185,
+    });
+    expect(body.nextPageToken).toBe("feed-next");
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain("chart=mostPopular");
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain("regionCode=TH");
+  });
+
 });

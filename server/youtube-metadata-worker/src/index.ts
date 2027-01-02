@@ -17,6 +17,9 @@ type VideoItem = {
   channelTitle: string;
   publishedAt?: string;
   viewCount?: number;
+  channelId?: string;
+  channelThumbnailUrl?: string;
+  durationSeconds?: number;
   thumbnails: Record<string, YouTubeThumbnail>;
   watchUrl: string;
 };
@@ -102,8 +105,15 @@ async function youtubeGet<T>(path: string, params: Record<string, string>, env: 
   return payload as T;
 }
 
+function parseDuration(value: unknown): number | undefined {
+  if (typeof value !== "string") return undefined;
+  const m = value.match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
+  if (!m) return undefined;
+  return Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0);
+}
+
 function mapVideo(item: Record<string, any>): VideoItem | null {
-  const videoId = item.id?.videoId ?? item.snippet?.resourceId?.videoId;
+  const videoId = typeof item.id === 'string' ? item.id : item.id?.videoId ?? item.snippet?.resourceId?.videoId;
   if (typeof videoId !== "string" || !VIDEO_ID.test(videoId)) return null;
   const snippet = item.snippet ?? {};
   return {
@@ -111,9 +121,57 @@ function mapVideo(item: Record<string, any>): VideoItem | null {
     title: String(snippet.title ?? "Untitled video"),
     channelTitle: String(snippet.channelTitle ?? ""),
     ...(snippet.publishedAt ? { publishedAt: String(snippet.publishedAt) } : {}),
+    ...(snippet.channelId ? { channelId: String(snippet.channelId) } : {}),
+    ...(item.statistics?.viewCount ? { viewCount: Number(item.statistics.viewCount) } : {}),
+    ...(parseDuration(item.contentDetails?.duration) !== undefined ? { durationSeconds: parseDuration(item.contentDetails?.duration) } : {}),
     thumbnails: snippet.thumbnails ?? {},
     watchUrl: `https://www.youtube.com/watch?v=${videoId}`,
   };
+}
+
+async function enrichItems(
+  items: VideoItem[],
+  env: Env,
+  includeVideoDetails = true,
+): Promise<VideoItem[]> {
+  if (items.length === 0) return items;
+  const details = new Map<string, any>();
+  const avatars = new Map<string, string>();
+  if (includeVideoDetails) {
+    try {
+      const videos = await youtubeGet<{ items?: Array<Record<string, any>> }>(
+        "videos",
+        { part: "statistics,contentDetails", id: items.map((i) => i.videoId).join(",") },
+        env,
+      );
+      for (const v of videos.items ?? []) if (typeof v.id === "string") details.set(v.id, v);
+    } catch {}
+  }
+  try {
+    const channelIds = [...new Set(items.map((i) => i.channelId).filter(Boolean))];
+    if (channelIds.length > 0) {
+      const channels = await youtubeGet<{ items?: Array<Record<string, any>> }>(
+        "channels",
+        { part: "snippet", id: channelIds.join(",") },
+        env,
+      );
+      for (const c of channels.items ?? []) {
+        const url = c.snippet?.thumbnails?.default?.url;
+        if (typeof c.id === "string" && typeof url === "string") avatars.set(c.id, url);
+      }
+    }
+  } catch {}
+  return items.map((item) => {
+    const d = details.get(item.videoId);
+    const duration = parseDuration(d?.contentDetails?.duration);
+    const views = Number(d?.statistics?.viewCount);
+    return {
+      ...item,
+      ...(item.channelId && avatars.has(item.channelId) ? { channelThumbnailUrl: avatars.get(item.channelId) } : {}),
+      ...(item.viewCount === undefined && Number.isSafeInteger(views) ? { viewCount: views } : {}),
+      ...(item.durationSeconds === undefined && duration !== undefined ? { durationSeconds: duration } : {}),
+    };
+  });
 }
 
 export default {
@@ -133,7 +191,7 @@ export default {
     if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405, origin);
     const url = new URL(request.url);
     if (url.pathname === "/health") return json({ status: "ok" }, 200, origin);
-    if (url.pathname !== "/v1/youtube/search" && url.pathname !== "/v1/youtube/playlist-items") {
+    if (url.pathname !== "/v1/youtube/search" && url.pathname !== "/v1/youtube/playlist-items" && url.pathname !== "/v1/youtube/feed") {
       return json({ error: "not_found" }, 404, origin);
     }
     if (!env.YOUTUBE_DATA_API_KEY) return json({ error: "provider_not_configured" }, 503, origin);
@@ -159,6 +217,25 @@ export default {
     }
 
     try {
+      if (url.pathname === "/v1/youtube/feed") {
+        const region = (url.searchParams.get("region") ?? "TH").toUpperCase();
+        if (!/^[A-Z]{2}$/.test(region)) return json({ error: "invalid_region" }, 400, origin);
+        const key = await cacheKey(`feed:${region}:${maxResults}:${pageToken}`);
+        const data = await cachedJson(key, env, async () => {
+          const payload = await youtubeGet<{ items?: Array<Record<string, any>>; nextPageToken?: string }>(
+            "videos",
+            { part: "snippet,contentDetails,statistics", chart: "mostPopular", regionCode: region, maxResults: String(maxResults), ...(pageToken ? { pageToken } : {}) },
+            env,
+          );
+          const items = (payload.items ?? []).map(mapVideo).filter((item): item is VideoItem => item !== null);
+          return {
+            items: await enrichItems(items, env, false),
+            ...(payload.nextPageToken ? { nextPageToken: payload.nextPageToken } : {}),
+          };
+        });
+        return json(data, 200, origin);
+      }
+
       if (url.pathname === "/v1/youtube/search") {
         const query = (url.searchParams.get("q") ?? "").trim();
         if (query.length < 2 || query.length > 100) return json({ error: "invalid_query" }, 400, origin);
@@ -172,30 +249,8 @@ export default {
           const items = (payload.items ?? [])
             .map(mapVideo)
             .filter((item): item is VideoItem => item !== null);
-          const viewCounts = new Map<string, number>();
-          if (items.length > 0) {
-            try {
-              const statistics = await youtubeGet<{
-                items?: Array<{ id?: string; statistics?: { viewCount?: string } }>;
-              }>("videos", {
-                part: "statistics",
-                id: items.map((item) => item.videoId).join(","),
-              }, env);
-              for (const video of statistics.items ?? []) {
-                const count = Number(video.statistics?.viewCount);
-                if (video.id && Number.isSafeInteger(count) && count >= 0) {
-                  viewCounts.set(video.id, count);
-                }
-              }
-            } catch {
-              // Search results remain useful when optional statistics are unavailable.
-            }
-          }
           return {
-            items: items.map((item) => ({
-              ...item,
-              ...(viewCounts.has(item.videoId) ? { viewCount: viewCounts.get(item.videoId) } : {}),
-            })),
+            items: await enrichItems(items, env),
             ...(payload.nextPageToken ? { nextPageToken: payload.nextPageToken } : {}),
           };
         });
@@ -212,7 +267,7 @@ export default {
           env,
         );
         return {
-          items: (payload.items ?? []).map(mapVideo).filter((item): item is VideoItem => item !== null),
+          items: await enrichItems((payload.items ?? []).map(mapVideo).filter((item): item is VideoItem => item !== null), env),
           ...(payload.nextPageToken ? { nextPageToken: payload.nextPageToken } : {}),
         };
       });
