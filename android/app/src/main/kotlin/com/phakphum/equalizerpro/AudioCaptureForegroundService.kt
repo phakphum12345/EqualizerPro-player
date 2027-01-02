@@ -4,9 +4,13 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
+import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
+import android.media.AudioDeviceCallback
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
 import android.media.AudioFormat
 import android.media.AudioPlaybackCaptureConfiguration
 import android.media.AudioRecord
@@ -16,7 +20,6 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
-import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.TimeUnit
 
 object AudioCaptureEvents {
@@ -54,8 +57,10 @@ class AudioCaptureForegroundService : Service() {
     private var projectionCallback: MediaProjection.Callback? = null
     private var recorder: AudioRecord? = null
     private var readerThread: Thread? = null
-    private val pcmQueue = ArrayBlockingQueue<ByteArray>(4)
+    private val pcmQueue = PcmChunkQueue(4)
     private var dispatchThread: Thread? = null
+    private var audioManager: AudioManager? = null
+    private var audioDeviceCallback: AudioDeviceCallback? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -152,6 +157,7 @@ class AudioCaptureForegroundService : Service() {
         audioRecord.startRecording()
         running = true
         startDispatcher()
+        registerAudioRouteMonitor()
         AudioCaptureEvents.emitState("capturing")
 
         readerThread = Thread({
@@ -161,10 +167,7 @@ class AudioCaptureForegroundService : Service() {
                 val count = audioRecord.read(buffer, 0, buffer.size, AudioRecord.READ_BLOCKING)
                 if (count > 0) {
                     val chunk = buffer.copyOf(count)
-                    if (!pcmQueue.offer(chunk)) {
-                        pcmQueue.poll()
-                        pcmQueue.offer(chunk)
-                    }
+                    pcmQueue.offerDroppingOldest(chunk)
                 } else if (count < 0) {
                     readFailure = "AudioRecord read failed: $count"
                     break
@@ -194,8 +197,45 @@ class AudioCaptureForegroundService : Service() {
         }, "EqualizerPro-PcmDispatch").apply { start() }
     }
 
-    private fun stopCapture(status: String, stopProjection: Boolean = true) {
+    private fun registerAudioRouteMonitor() {
+        val manager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val callback = object : AudioDeviceCallback() {
+            override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>) {
+                stopForAudioRouteChange()
+            }
+
+            override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>) {
+                stopForAudioRouteChange()
+            }
+        }
+        audioManager = manager
+        audioDeviceCallback = callback
+        manager.registerAudioDeviceCallback(callback, Handler(Looper.getMainLooper()))
+    }
+
+    private fun stopForAudioRouteChange() {
+        if (!running) return
+        // Stop rather than continue with stale capture state after a route change.
+        stopCapture(
+            "route_changed",
+            detail = "Audio route changed; restart capture to continue.",
+        )
+        stopSelf()
+    }
+
+    private fun stopCapture(
+        status: String,
+        stopProjection: Boolean = true,
+        detail: String? = null,
+    ) {
         running = false
+        val manager = audioManager
+        val callback = audioDeviceCallback
+        if (manager != null && callback != null) {
+            manager.unregisterAudioDeviceCallback(callback)
+        }
+        audioManager = null
+        audioDeviceCallback = null
         recorder?.let { audioRecord ->
             try {
                 if (audioRecord.recordingState == AudioRecord.RECORDSTATE_RECORDING) audioRecord.stop()
@@ -220,7 +260,7 @@ class AudioCaptureForegroundService : Service() {
         projection = null
         if (stopProjection) currentProjection?.stop()
 
-        if (status != "revoked") AudioCaptureEvents.emitState(status)
+        if (status != "revoked") AudioCaptureEvents.emitState(status, detail)
         stopForeground(STOP_FOREGROUND_REMOVE)
     }
 
