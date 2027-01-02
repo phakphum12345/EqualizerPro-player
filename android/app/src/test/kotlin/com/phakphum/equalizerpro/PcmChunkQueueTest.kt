@@ -2,7 +2,9 @@ package com.phakphum.equalizerpro
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PcmChunkQueueTest {
@@ -32,6 +34,22 @@ class PcmChunkQueueTest {
 
         assertEquals(0, queue.size())
         assertNull(queue.poll())
+    }
+
+    @Test
+    fun closedQueueRejectsLatePcmAndReopenStartsFreshSession() {
+        val queue = PcmChunkQueue(4)
+        queue.offerDroppingOldest(byteArrayOf(1))
+
+        queue.closeAndClear()
+
+        assertFalse(queue.offerDroppingOldest(byteArrayOf(2)))
+        assertEquals(0, queue.size())
+
+        queue.reopen()
+
+        assertTrue(queue.offerDroppingOldest(byteArrayOf(3)))
+        assertArrayEquals(byteArrayOf(3), queue.poll())
     }
 
     @Test(expected = IllegalArgumentException::class)
