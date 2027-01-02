@@ -572,7 +572,12 @@ class _YoutubePageState extends State<YoutubePage> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 18),
       child: InkWell(
-        onTap: () => _playVideo(video.videoId, video.title, video.channelTitle, metadata: video),
+        onTap: () => _playVideo(
+          video.videoId,
+          video.title,
+          video.channelTitle,
+          metadata: video,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
