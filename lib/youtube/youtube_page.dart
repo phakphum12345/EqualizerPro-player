@@ -562,6 +562,7 @@ class _YoutubePageState extends State<YoutubePage> {
       padding: const EdgeInsets.only(bottom: 14),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
+        // Keep the shared Studio player synchronized with the selected feed metadata.
         onTap: () => _playVideo(
           video.videoId,
           video.title,
