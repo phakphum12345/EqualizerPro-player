@@ -233,12 +233,32 @@ export default {
     try {
       if (url.pathname === "/v1/youtube/feed") {
         const region = (url.searchParams.get("region") ?? "TH").toUpperCase();
+        const category = (url.searchParams.get("category") ?? "all").toLowerCase();
         if (!/^[A-Z]{2}$/.test(region)) return json({ error: "invalid_region" }, 400, origin);
-        const key = await cacheKey(`feed:${region}:${maxResults}:${pageToken}`);
+        if (!["all", "trending", "latest", "live"].includes(category)) {
+          return json({ error: "invalid_feed_category" }, 400, origin);
+        }
+        const key = await cacheKey(`feed:${region}:${category}:${maxResults}:${pageToken}`);
         const data = await cachedJson(key, env, async () => {
+          const isSearchFeed = category === "latest" || category === "live";
           const payload = await youtubeGet<{ items?: Array<Record<string, any>>; nextPageToken?: string }>(
-            "videos",
-            { part: "snippet,contentDetails,statistics", chart: "mostPopular", regionCode: region, maxResults: String(maxResults), ...(pageToken ? { pageToken } : {}) },
+            isSearchFeed ? "search" : "videos",
+            isSearchFeed
+              ? {
+                  part: "snippet",
+                  type: "video",
+                  order: "date",
+                  ...(category === "live" ? { eventType: "live" } : {}),
+                  maxResults: String(maxResults),
+                  ...(pageToken ? { pageToken } : {}),
+                }
+              : {
+                  part: "snippet,contentDetails,statistics",
+                  chart: "mostPopular",
+                  regionCode: region,
+                  maxResults: String(maxResults),
+                  ...(pageToken ? { pageToken } : {}),
+                },
             env,
           );
           const items = (payload.items ?? []).map(mapVideo).filter((item): item is VideoItem => item !== null);

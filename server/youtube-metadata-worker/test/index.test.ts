@@ -169,6 +169,45 @@ describe("YouTube metadata worker", () => {
     expect(await response.json()).toMatchObject({ error: "rate_limit_unavailable", retryable: true });
   });
 
+  it("loads the latest feed using the YouTube date ordering", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ items: [] }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const response = await worker.fetch(
+      new Request("https://worker.example.test/v1/youtube/feed?category=latest", {
+        headers: { origin: "https://app.example.test", "cf-connecting-ip": "192.0.2.6" },
+      }),
+      env as never,
+    );
+    expect(response.status).toBe(200);
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain("order=date");
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain("type=video");
+  });
+
+  it("loads live videos using the YouTube live event filter", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ items: [] }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const response = await worker.fetch(
+      new Request("https://worker.example.test/v1/youtube/feed?category=live", {
+        headers: { origin: "https://app.example.test", "cf-connecting-ip": "192.0.2.7" },
+      }),
+      env as never,
+    );
+    expect(response.status).toBe(200);
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain("eventType=live");
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain("order=date");
+  });
+
+  it("rejects unknown feed categories", async () => {
+    const response = await worker.fetch(
+      new Request("https://worker.example.test/v1/youtube/feed?category=unknown", {
+        headers: { origin: "https://app.example.test", "cf-connecting-ip": "192.0.2.8" },
+      }),
+      env as never,
+    );
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ error: "invalid_feed_category" });
+  });
+
   it("returns the popular feed with channel avatar and duration metadata", async () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(new Response(JSON.stringify({

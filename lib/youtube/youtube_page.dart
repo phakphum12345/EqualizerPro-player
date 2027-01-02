@@ -35,6 +35,7 @@ class _YoutubePageState extends State<YoutubePage> {
   String? _feedNextPageToken;
   String? _feedError;
   bool _feedLoading = false;
+  String _feedCategory = 'all';
   bool _importing = false;
 
   List<YoutubePlaylist> _playlists = const [];
@@ -118,6 +119,7 @@ class _YoutubePageState extends State<YoutubePage> {
     });
     try {
       final page = await _metadataApi.feed(
+        category: _feedCategory,
         pageToken: loadMore ? _feedNextPageToken : null,
       );
       if (!mounted) return;
@@ -244,43 +246,6 @@ class _YoutubePageState extends State<YoutubePage> {
         _error = 'Could not save video: $error';
       });
     }
-  }
-
-  String _compactCount(double value) {
-    final formatted = value.toStringAsFixed(1);
-    return formatted.endsWith('.0')
-        ? formatted.substring(0, formatted.length - 2)
-        : formatted;
-  }
-
-  String _formatViewCount(int count) {
-    if (count >= 1000000000) return '${_compactCount(count / 1000000000)}B';
-    if (count >= 1000000) return '${_compactCount(count / 1000000)}M';
-    if (count >= 1000) return '${_compactCount(count / 1000)}K';
-    return count.toString();
-  }
-
-  String _publishedAge(String? value) {
-    final publishedAt = DateTime.tryParse(value ?? '');
-    if (publishedAt == null) return '';
-    final age = DateTime.now().toUtc().difference(publishedAt.toUtc());
-    if (age.isNegative) return 'Scheduled';
-    if (age.inDays >= 365) return '${age.inDays ~/ 365}y ago';
-    if (age.inDays >= 30) return '${age.inDays ~/ 30}mo ago';
-    if (age.inDays >= 1) return '${age.inDays}d ago';
-    if (age.inHours >= 1) return '${age.inHours}h ago';
-    if (age.inMinutes >= 1) return '${age.inMinutes}m ago';
-    return 'just now';
-  }
-
-  String _videoSubtitle(YoutubeVideoMetadata video) {
-    final parts = <String>[video.channelTitle];
-    if (video.viewCount != null) {
-      parts.add('${_formatViewCount(video.viewCount!)} views');
-    }
-    final age = _publishedAge(video.publishedAt);
-    if (age.isNotEmpty) parts.add(age);
-    return parts.where((part) => part.isNotEmpty).join(' · ');
   }
 
   String? _playlistIdFromInput(String raw) {
@@ -567,112 +532,162 @@ class _YoutubePageState extends State<YoutubePage> {
     return h > 0 ? '$h:$mm:$ss' : '$mm:$ss';
   }
 
-  Widget _feedCard(YoutubeVideoMetadata video) {
+  String? _formatViews(int? count) {
+    if (count == null || count < 0) return null;
+    if (count >= 1000000) {
+      return '${(count / 1000000).toStringAsFixed(1)} ล้าน ครั้ง';
+    }
+    if (count >= 1000) {
+      return '${(count / 1000).toStringAsFixed(1)} พัน ครั้ง';
+    }
+    return '$count ครั้ง';
+  }
+
+  String? _formatPublishedAt(String? value) {
+    final published = DateTime.tryParse(value ?? '');
+    if (published == null) return null;
+    final age = DateTime.now().difference(published.toLocal());
+    if (age.isNegative) return null;
+    if (age.inDays >= 365) return '${age.inDays ~/ 365} ปีที่แล้ว';
+    if (age.inDays >= 30) return '${age.inDays ~/ 30} เดือนที่แล้ว';
+    if (age.inDays >= 1) return '${age.inDays} วันที่แล้ว';
+    if (age.inHours >= 1) return '${age.inHours} ชั่วโมงที่แล้ว';
+    if (age.inMinutes >= 1) return '${age.inMinutes} นาทีที่แล้ว';
+    return 'เมื่อสักครู่';
+  }
+
+  Widget _videoRow(YoutubeVideoMetadata video) {
     final duration = _formatDuration(video.durationSeconds);
+    final views = _formatViews(video.viewCount);
+    final published = _formatPublishedAt(video.publishedAt);
+    final details = [
+      video.channelTitle,
+      ?views,
+      ?published,
+    ].where((value) => value.isNotEmpty).join(' • ');
+
     return Padding(
-      padding: const EdgeInsets.only(bottom: 18),
+      padding: const EdgeInsets.only(bottom: 14),
       child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        // Keep the shared Studio player synchronized with the selected feed metadata.
         onTap: () => _playVideo(
           video.videoId,
           video.title,
           video.channelTitle,
           metadata: video,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Stack(
-                children: [
-                  AspectRatio(
-                    aspectRatio: 16 / 9,
-                    child: video.thumbnailUrl == null
-                        ? const ColoredBox(
-                            color: Color(0xFF222222),
-                            child: Icon(Icons.ondemand_video, size: 48),
-                          )
-                        : Image.network(
-                            video.thumbnailUrl!,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) =>
-                                const ColoredBox(
-                                  color: Color(0xFF222222),
-                                  child: Icon(Icons.ondemand_video, size: 48),
+            SizedBox(
+              width: 132,
+              child: AspectRatio(
+                aspectRatio: 16 / 9,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(9),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (video.thumbnailUrl != null)
+                        Image.network(
+                          video.thumbnailUrl!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => const ColoredBox(
+                            color: Color(0xFF222630),
+                            child: Icon(Icons.ondemand_video),
+                          ),
+                        )
+                      else
+                        const ColoredBox(
+                          color: Color(0xFF222630),
+                          child: Icon(Icons.ondemand_video),
+                        ),
+                      if (duration.isNotEmpty)
+                        Positioned(
+                          right: 5,
+                          bottom: 5,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: Colors.black87,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 5,
+                                vertical: 2,
+                              ),
+                              child: Text(
+                                duration,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
                                 ),
+                              ),
+                            ),
                           ),
+                        ),
+                    ],
                   ),
-                  if (duration.isNotEmpty)
-                    Positioned(
-                      right: 8,
-                      bottom: 8,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.black87,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          duration,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
+                ),
               ),
             ),
-            const SizedBox(height: 10),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CircleAvatar(
-                  radius: 18,
-                  backgroundImage: video.channelThumbnailUrl == null
-                      ? null
-                      : NetworkImage(video.channelThumbnailUrl!),
-                  child: video.channelThumbnailUrl == null
-                      ? const Icon(Icons.person, size: 18)
-                      : null,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    video.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      height: 1.25,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
                     children: [
-                      Text(
-                        video.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
+                      CircleAvatar(
+                        radius: 10,
+                        backgroundImage: video.channelThumbnailUrl == null
+                            ? null
+                            : NetworkImage(video.channelThumbnailUrl!),
+                        child: video.channelThumbnailUrl == null
+                            ? const Icon(Icons.person_outline, size: 12)
+                            : null,
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        _videoSubtitle(video),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.grey,
-                          fontSize: 13,
+                      const SizedBox(width: 5),
+                      Expanded(
+                        child: Text(
+                          details,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.48),
+                            fontSize: 9.5,
+                            height: 1.2,
+                          ),
                         ),
                       ),
                     ],
                   ),
-                ),
-                IconButton(
-                  tooltip: 'Add to playlist',
-                  onPressed: () => _addSearchResult(video),
-                  icon: const Icon(Icons.playlist_add),
-                ),
+                ],
+              ),
+            ),
+            PopupMenuButton<String>(
+              padding: EdgeInsets.zero,
+              iconSize: 18,
+              onSelected: (value) {
+                if (value == 'open') _open(video.watchUrl);
+                if (value == 'save') _addSearchResult(video);
+              },
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: 'open', child: Text('Open on YouTube')),
+                PopupMenuItem(value: 'save', child: Text('Add to playlist')),
               ],
             ),
           ],
@@ -730,37 +745,7 @@ class _YoutubePageState extends State<YoutubePage> {
                     padding: EdgeInsets.all(12),
                     child: Center(child: CircularProgressIndicator()),
                   ),
-                for (final video in _searchResults)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: video.thumbnailUrl == null
-                        ? const Icon(Icons.ondemand_video)
-                        : Image.network(
-                            video.thumbnailUrl!,
-                            width: 88,
-                            height: 50,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) =>
-                                const Icon(Icons.ondemand_video),
-                          ),
-                    title: Text(
-                      video.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    subtitle: Text(_videoSubtitle(video)),
-                    onTap: () => _playVideo(
-                      video.videoId,
-                      video.title,
-                      video.channelTitle,
-                      metadata: video,
-                    ),
-                    trailing: IconButton(
-                      tooltip: 'Add to playlist',
-                      onPressed: () => _addSearchResult(video),
-                      icon: const Icon(Icons.playlist_add),
-                    ),
-                  ),
+                for (final video in _searchResults) _videoRow(video),
                 if (_searchNextPageToken != null)
                   OutlinedButton(
                     onPressed: _searching
@@ -795,6 +780,36 @@ class _YoutubePageState extends State<YoutubePage> {
                   ],
                 ),
                 const SizedBox(height: 10),
+                Wrap(
+                  spacing: 7,
+                  runSpacing: 7,
+                  children: [
+                    for (final category in const [
+                      ('all', 'ทั้งหมด'),
+                      ('trending', 'กำลังมาแรง'),
+                      ('latest', 'ใหม่ล่าสุด'),
+                      ('live', 'Live'),
+                    ])
+                      ChoiceChip(
+                        label: Text(category.$2),
+                        selected: _feedCategory == category.$1,
+                        onSelected: _feedLoading
+                            ? null
+                            : (_) {
+                                setState(() => _feedCategory = category.$1);
+                                _loadFeed();
+                              },
+                        selectedColor: const Color(0xFF8B5CF6),
+                        labelStyle: TextStyle(
+                          color: _feedCategory == category.$1
+                              ? Colors.white
+                              : Colors.white70,
+                          fontSize: 11,
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 12),
                 if (_feedError != null)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
@@ -808,7 +823,7 @@ class _YoutubePageState extends State<YoutubePage> {
                     padding: EdgeInsets.all(24),
                     child: Center(child: CircularProgressIndicator()),
                   ),
-                for (final video in _feed) _feedCard(video),
+                for (final video in _feed) _videoRow(video),
                 if (_feedNextPageToken != null)
                   OutlinedButton(
                     onPressed: _feedLoading
