@@ -30,7 +30,7 @@ class PcmChunkQueueTest {
         queue.offerDroppingOldest(byteArrayOf(1))
         queue.offerDroppingOldest(byteArrayOf(2))
 
-        queue.clear()
+        queue.closeAndClear()
 
         assertEquals(0, queue.size())
         assertNull(queue.poll())
