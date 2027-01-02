@@ -603,6 +603,7 @@ class _YoutubePageState extends State<YoutubePage> {
           video.videoId,
           video.title,
           video.channelTitle,
+          metadata: video,
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
