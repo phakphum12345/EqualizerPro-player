@@ -30,13 +30,18 @@ class SystemAudioEqBridge {
   AudioSource? _source;
   SoundHandle? _handle;
   bool _starting = false;
+  bool _captureStarted = false;
   bool _stopped = true;
 
-  bool get isRunning => !_stopped && _source != null;
+  bool get isRunning => !_stopped && _captureStarted && _source != null;
+
+  /// True while consent is pending or the native capture service is starting.
+  bool get isStarting => _starting || (!_stopped && !_captureStarted);
 
   Future<void> start() async {
-    if (_starting || isRunning) return;
+    if (_starting || !_stopped) return;
     _starting = true;
+    _captureStarted = false;
     _stopped = false;
     try {
       if (!_engine.isInitialized) {
@@ -81,11 +86,13 @@ class SystemAudioEqBridge {
     if (event['type'] == 'state') {
       final status = event['status'] as String? ?? 'unknown';
       _onStatus?.call(status);
+      if (status == 'capturing') _captureStarted = true;
       if (status == 'error' ||
           status == 'revoked' ||
           status == 'permission_denied' ||
           status == 'denied' ||
           status == 'unavailable') {
+        _captureStarted = false;
         unawaited(stop());
       }
       return;
@@ -94,6 +101,7 @@ class SystemAudioEqBridge {
     if (event['type'] != 'pcm') return;
     final data = event['data'];
     if (data is! Uint8List || data.isEmpty || _source == null) return;
+    _captureStarted = true;
     try {
       // SoLoud's released stream discards consumed chunks and has a hard
       // maximum buffer. It avoids an unbounded Dart-side PCM queue.
@@ -107,6 +115,7 @@ class SystemAudioEqBridge {
   Future<void> stop() async {
     if (_stopped && _source == null) return;
     _stopped = true;
+    _captureStarted = false;
     await _capture.stopCapture();
     await _subscription?.cancel();
     _subscription = null;

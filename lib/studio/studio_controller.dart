@@ -83,6 +83,7 @@ class StudioController extends ChangeNotifier {
   String systemAudioEqStatus = 'idle';
   bool get isSystemAudioEqRunning =>
       WebLiveEq.running || (_systemAudioEqBridge?.isRunning ?? false);
+  bool get isSystemAudioEqStarting => _systemAudioEqBridge?.isStarting ?? false;
 
   SoLoud get _engine => _engineInstance ??= SoLoud.instance;
 
