@@ -595,14 +595,21 @@ class _YoutubePageState extends State<YoutubePage> {
                       right: 8,
                       bottom: 8,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.black87,
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
                           duration,
-                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
@@ -631,14 +638,20 @@ class _YoutubePageState extends State<YoutubePage> {
                         video.title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         _videoSubtitle(video),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.grey, fontSize: 13),
+                        style: const TextStyle(
+                          color: Colors.grey,
+                          fontSize: 13,
+                        ),
                       ),
                     ],
                   ),
@@ -718,7 +731,10 @@ class _YoutubePageState extends State<YoutubePage> {
                     const Expanded(
                       child: Text(
                         'Home feed',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
                     IconButton(
@@ -745,8 +761,12 @@ class _YoutubePageState extends State<YoutubePage> {
                 for (final video in _feed) _feedCard(video),
                 if (_feedNextPageToken != null)
                   OutlinedButton(
-                    onPressed: _feedLoading ? null : () => _loadFeed(loadMore: true),
-                    child: Text(_feedLoading ? 'Loading...' : 'Load more videos'),
+                    onPressed: _feedLoading
+                        ? null
+                        : () => _loadFeed(loadMore: true),
+                    child: Text(
+                      _feedLoading ? 'Loading...' : 'Load more videos',
+                    ),
                   ),
               ],
             ),
