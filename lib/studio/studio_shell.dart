@@ -161,9 +161,11 @@ class _DesktopNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<StudioController>();
+    final youtube = context.watch<YoutubePlaybackController>();
     return Container(
-      width: 94,
+      width: 216,
       margin: const EdgeInsets.fromLTRB(14, 14, 0, 14),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
         color: const Color(0xE611161E),
         borderRadius: BorderRadius.circular(24),
@@ -177,30 +179,169 @@ class _DesktopNavigation extends StatelessWidget {
         ],
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: 22),
-          const _BrandMark(compact: true),
-          const SizedBox(height: 34),
+          const SizedBox(height: 20),
+          const _BrandMark(compact: false),
+          const SizedBox(height: 28),
           for (var i = 0; i < _destinations.length; i++)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+              padding: const EdgeInsets.only(bottom: 5),
               child: _NavigationTile(
                 destination: _destinations[i],
                 selected: controller.selectedTab == i,
                 onTap: () => controller.selectTab(i),
               ),
             ),
+          const SizedBox(height: 24),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+            child: Text(
+              'LIBRARY',
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.38),
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1.8,
+              ),
+            ),
+          ),
+          _LibraryNavigationTile(
+            icon: Icons.queue_music_rounded,
+            label: 'Playlists',
+            onTap: () => controller.selectTab(1),
+          ),
+          _LibraryNavigationTile(
+            icon: Icons.favorite_border_rounded,
+            label: 'Liked Songs',
+            onTap: () => controller.selectTab(1),
+          ),
+          _LibraryNavigationTile(
+            icon: Icons.download_outlined,
+            label: 'Downloads',
+            onTap: () => controller.selectTab(1),
+          ),
+          _LibraryNavigationTile(
+            icon: Icons.history_rounded,
+            label: 'History',
+            onTap: () => controller.selectTab(2),
+          ),
           const Spacer(),
-          IconButton(
-            tooltip: 'Settings are saved automatically',
-            onPressed: () => showDialog<void>(
+          Container(
+            margin: const EdgeInsets.fromLTRB(2, 12, 2, 12),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.045),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'NOW PLAYING',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.42),
+                    fontSize: 9,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.2,
+                  ),
+                ),
+                const SizedBox(height: 9),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.play_circle_fill_rounded,
+                      color: Color(0xFF8B5CF6),
+                      size: 28,
+                    ),
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            youtube.hasVideo
+                                ? (youtube.title ?? 'YouTube video')
+                                : 'Choose a video to play',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            youtube.hasVideo
+                                ? (youtube.channelTitle ?? '')
+                                : 'Your selection appears here',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.48),
+                              fontSize: 10,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          _LibraryNavigationTile(
+            icon: Icons.settings_outlined,
+            label: 'Settings',
+            onTap: () => showDialog<void>(
               context: context,
               builder: (_) => const _AboutDialog(),
             ),
-            icon: const Icon(Icons.settings_outlined, size: 21),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 12),
         ],
+      ),
+    );
+  }
+}
+
+class _LibraryNavigationTile extends StatelessWidget {
+  const _LibraryNavigationTile({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: SizedBox(
+        height: 40,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            children: [
+              Icon(icon, size: 18, color: Colors.white54),
+              const SizedBox(width: 12),
+              Text(
+                label,
+                style: const TextStyle(
+                  color: Colors.white70,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -388,29 +529,29 @@ class _NavigationTile extends StatelessWidget {
       waitDuration: const Duration(milliseconds: 400),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(17),
+        borderRadius: BorderRadius.circular(13),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 220),
-          height: 62,
+          height: 46,
+          padding: const EdgeInsets.symmetric(horizontal: 13),
           decoration: BoxDecoration(
             color: selected ? const Color(0xFF8B5CF6) : Colors.transparent,
-            borderRadius: BorderRadius.circular(17),
+            borderRadius: BorderRadius.circular(13),
           ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+          child: Row(
             children: [
               Icon(
                 selected ? destination.selectedIcon : destination.icon,
                 color: selected ? Colors.white : const Color(0xFF8E8EA8),
-                size: 22,
+                size: 20,
               ),
-              const SizedBox(height: 4),
+              const SizedBox(width: 13),
               Text(
                 destination.label,
                 style: TextStyle(
-                  color: selected ? const Color(0xFF050510) : Colors.white54,
-                  fontSize: 9.5,
-                  fontWeight: FontWeight.w700,
+                  color: selected ? Colors.white : Colors.white70,
+                  fontSize: 12,
+                  fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
                 ),
               ),
             ],
@@ -428,13 +569,13 @@ class _BrandMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: compact ? 46 : 150,
-      height: 46,
-      padding: const EdgeInsets.all(11),
+    final logo = Container(
+      width: 42,
+      height: 42,
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: const Color(0xFF8B5CF6),
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(13),
         boxShadow: const [
           BoxShadow(color: Color(0x339B7BFF), blurRadius: 22, spreadRadius: 1),
         ],
@@ -442,6 +583,27 @@ class _BrandMark extends StatelessWidget {
       child: const CustomPaint(
         painter: SpectrumLogoPainter(color: Color(0xFF10150B)),
       ),
+    );
+    if (compact) return logo;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        logo,
+        const SizedBox(width: 10),
+        const Flexible(
+          child: Text(
+            'EqualizerPro',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.3,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -533,5 +695,5 @@ const _destinations = [
     Icons.play_circle_outline_rounded,
     Icons.play_circle_rounded,
   ),
-  _Destination('EQ', Icons.tune_outlined, Icons.tune_rounded),
+  _Destination('Equalizer', Icons.tune_outlined, Icons.tune_rounded),
 ];

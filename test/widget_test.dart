@@ -20,7 +20,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Home'), findsWidgets);
-    expect(find.text('EqualizerPro'), findsOneWidget);
+    expect(find.text('EqualizerPro'), findsNWidgets(2));
     expect(find.text('Music Player'), findsOneWidget);
     expect(find.text('YouTube Video'), findsOneWidget);
     expect(find.text('Playlist'), findsOneWidget);
@@ -35,7 +35,7 @@ void main() {
     await tester.pumpWidget(const EqualizerPro(audioEnabled: false));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('EQ').first);
+    await tester.tap(find.text('Equalizer').first);
     await tester.pumpAndSettle();
     expect(find.text('Equalizer'), findsWidgets);
     expect(find.text('Deep Bass'), findsOneWidget);
